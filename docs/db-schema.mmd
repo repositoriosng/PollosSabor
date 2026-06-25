@@ -1,0 +1,100 @@
+erDiagram
+    PERSONA {
+        int idpersona PK
+        string nombre
+    }
+    USERS {
+        int id PK
+        int idpersona FK
+        string email
+    }
+    CATEGORIA {
+        int idcategoria PK
+        string descripcion
+    }
+    PRODUCTO {
+        int idproducto PK
+        int idcategoria FK
+        string nombre
+    }
+    TIPO_PRESENTACION {
+        int id_tipo PK
+        string nombre
+    }
+    AREA_COCINA {
+        int id_area PK
+        string nombre
+    }
+    PRESENTACION {
+        int id_presentacion PK
+        int idproducto FK
+        int id_tipo FK
+        int id_area FK
+        decimal precio_venta
+    }
+    MENU {
+        int idmenu PK
+        string nombre_menu
+    }
+    LISTA_MENU {
+        int idmenu FK
+        int id_presentacion FK
+        int stock_diario
+    }
+    UNIDAD_MEDIDA {
+        int id_unidad PK
+        string nombre
+    }
+    INSUMOS {
+        int id_insumo PK
+        int id_unidad FK
+        string nombre
+    }
+    ALMACEN {
+        int id_almacen PK
+        string nombre
+    }
+    INSUMO_ALMACEN {
+        int id_insumo FK
+        int id_almacen FK
+        int stock_actual
+    }
+    ORDENATENCION {
+        int idorden PK
+        int idmesa FK
+    }
+    DETALLE_ORDEN {
+        int iddetalle PK
+        int idorden FK
+        int id_presentacion FK
+        int cantidad
+    }
+    COMANDA {
+        int idcomanda PK
+        int idorden FK
+    }
+    ITEM_COMANDA {
+        int iditemcomanda PK
+        int idcomanda FK
+        int iddetalle FK
+    }
+    MESA {
+        int idmesa PK
+        string descripcion
+    }
+
+    PERSONA ||--|| USERS : "tiene"
+    CATEGORIA ||--o{ PRODUCTO : "tiene"
+    PRODUCTO ||--o{ PRESENTACION : "tiene"
+    TIPO_PRESENTACION ||--o{ PRESENTACION : "catalogo"
+    AREA_COCINA ||--o{ PRESENTACION : "asignada"
+    PRESENTACION ||--o{ LISTA_MENU : "incluye"
+    MENU ||--o{ LISTA_MENU : "compuesto"
+    UNIDAD_MEDIDA ||--o{ INSUMOS : "usa"
+    INSUMOS }|--|{ ALMACEN : "stock en"
+    ORDENATENCION ||--o{ DETALLE_ORDEN : "tiene"
+    PRESENTACION ||--o{ DETALLE_ORDEN : "referencia"
+    ORDENATENCION ||--o{ COMANDA : "genera"
+    COMANDA ||--o{ ITEM_COMANDA : "tiene"
+    PRESENTACION ||--o{ ITEM_COMANDA : "referencia"
+    MESA ||--o{ ORDENATENCION : "ocupada_por"
