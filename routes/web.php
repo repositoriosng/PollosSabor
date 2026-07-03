@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/pos', [MenuController::class, 'pos'])->name('pos.index');
     Route::post('/pos/ordenes', [MenuController::class, 'storeOrder'])->name('menu.order.store');
+    Route::post('/pos/mesas/{id}/liberar', [MenuController::class, 'liberarMesa'])->name('mesas.liberar');
     Route::get('/orden/{id}/recibo', [MenuController::class, 'recibo'])->name('orden.recibo');
     
     // AJAX Cliente

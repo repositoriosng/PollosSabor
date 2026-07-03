@@ -300,6 +300,7 @@
                                                         $presId = $pres->id_presentacion;
                                                         $tipNom = $pres->tipoPresentacion->nombre ?? 'Normal';
                                                         $precio = $pres->precio_venta;
+                                                        $stockRealAlmacen = $pres->producto->almacen->stock ?? 0;
                                                     @endphp
                                                     <div style="padding:10px 12px; border-top:1px solid #f3f4f6; background:#fff;" class="stock-row">
                                                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
@@ -329,12 +330,12 @@
                                                                         </div>
                                                                     </div>
                                                                     <div style="background:#f0fdf4;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;">
-                                                                        <span style="font-size:11px;color:#16a34a;font-weight:700;">Total disponible:</span>
-                                                                        <span class="lbl-total-botella" style="font-size:14px;font-weight:900;color:#16a34a;">0</span>
+                                                                        <span style="font-size:11px;color:#16a34a;font-weight:700;">Stock en Almacén:</span>
+                                                                        <span class="lbl-total-botella" style="font-size:14px;font-weight:900;color:#16a34a;">{{ $stockRealAlmacen }}</span>
                                                                     </div>
                                                                     <div style="margin-top:6px;">
-                                                                        <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Poner en venta hoy</div>
-                                                                        <input type="number" class="input-total-botella stock-input" oninput="syncRealStock(this)" min="0" value="{{ $stock }}" data-pres="{{ $presId }}" style="width:100%;border:2px solid {{ $color['border'] }};border-radius:6px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center;box-sizing:border-box;outline:none;">
+                                                                        <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Poner en venta hoy (Máx: {{ $stockRealAlmacen }})</div>
+                                                                        <input type="number" class="input-total-botella stock-input" oninput="if(this.value > {{ $stockRealAlmacen }}){ alert('Solo tienes {{ $stockRealAlmacen }} en almacén'); this.value = {{ $stockRealAlmacen }}; } syncRealStock(this);" min="0" max="{{ $stockRealAlmacen }}" value="{{ $stock }}" data-pres="{{ $presId }}" style="width:100%;border:2px solid {{ $color['border'] }};border-radius:6px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center;box-sizing:border-box;outline:none;">
                                                                     </div>
                                                                 </div>
 
@@ -363,11 +364,9 @@
                                                             {{-- Plato sólido: solo un input de porciones --}}
                                                             <div style="display:flex;align-items:center;gap:8px;">
                                                                 <div style="display:flex;align-items:center;border:2px solid {{ $color['border'] }};border-radius:8px;overflow:hidden;background:#f9fafb;flex:1;">
-                                                                    <button type="button" onclick="ajustarStock(this,-10)" style="width:32px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#374151;">-10</button>
-                                                                    <button type="button" onclick="ajustarStock(this,-1)" style="width:28px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:15px;font-weight:700;color:#374151;">−</button>
+                                                                    <button type="button" onclick="ajustarStock(this,-1)" style="width:34px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:18px;font-weight:700;color:#374151;">−</button>
                                                                     <input type="number" name="stocks[{{ $presId }}]" min="0" value="{{ $stock }}" class="stock-input" data-pres="{{ $presId }}" oninput="actualizarTotal()" style="flex:1;height:34px;border:none;text-align:center;font-size:14px;font-weight:800;color:#1f2937;outline:none;padding:0;background:#fff;">
-                                                                    <button type="button" onclick="ajustarStock(this,+1)" style="width:28px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:15px;font-weight:700;color:#374151;">+</button>
-                                                                    <button type="button" onclick="ajustarStock(this,+10)" style="width:32px;height:34px;background:{{ $color['border'] }};border:none;cursor:pointer;font-size:14px;font-weight:700;color:#fff;">+10</button>
+                                                                    <button type="button" onclick="ajustarStock(this,+1)" style="width:34px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:18px;font-weight:700;color:#374151;">+</button>
                                                                 </div>
                                                                 <span style="font-size:11px;color:#6b7280;white-space:nowrap;">porciones</span>
                                                             </div>
@@ -468,28 +467,93 @@
             }
         }
 
-        // ── Botones ± de cantidad ─────────────────────────────────────────────
-        function cambiarCantidad(btn, delta) {
-            const input = btn.parentElement.querySelector('input[type="number"]');
-            const nuevo = Math.max(0, (parseInt(input.value) || 0) + delta);
+        // ── Funciones de Stock de Bebidas y Platos ───────────────────────────
+        function ajustarStock(btn, delta) {
+            const input = btn.parentElement.querySelector('input.stock-input');
+            const max = parseInt(input.getAttribute('max')) || Infinity;
+            const nuevo = Math.max(0, Math.min(max, (parseInt(input.value) || 0) + delta));
             input.value = nuevo;
-            actualizarContador();
+            if (nuevo === max && delta > 0 && max !== Infinity) {
+                alert('Stock máximo en almacén alcanzado.');
+            }
+            actualizarTotal();
         }
 
-        function actualizarContador() {
-            let totalItems = 0;
-            document.querySelectorAll('input[name*="[cantidad]"]').forEach(i => {
-                totalItems += parseInt(i.value) || 0;
+        function actualizarTotal() {
+            let total = 0;
+            document.querySelectorAll('input.stock-input').forEach(i => {
+                total += parseInt(i.value) || 0;
             });
-            const el = document.getElementById('resumen-orden');
-            if (el) {
-                el.textContent = totalItems > 0
-                    ? `${totalItems} ítem(s) en la orden`
-                    : 'Selecciona cantidades para registrar la orden';
-                el.style.color = totalItems > 0 ? '#059669' : '#6b7280';
-                el.style.fontWeight = totalItems > 0 ? '800' : '600';
+            const el = document.getElementById('resumen-stock');
+            if (el) el.textContent = `Total porciones configuradas: ${total}`;
+        }
+
+        function aplicarGlobal() {
+            const val = document.getElementById('stock-global').value;
+            document.querySelectorAll('input.stock-input').forEach(i => {
+                const max = parseInt(i.getAttribute('max')) || Infinity;
+                i.value = Math.min(max, parseInt(val) || 0);
+            });
+            actualizarTotal();
+        }
+
+        function setBebidaTipo(btn, tipo) {
+            const container = btn.closest('.beb-ctrl');
+            const bot = container.querySelector('.beb-botella');
+            const jar = container.querySelector('.beb-jarra');
+            const btnBot = container.querySelector('.btn-tipo-botella');
+            const btnJar = container.querySelector('.btn-tipo-jarra');
+            
+            if (tipo === 'botella') {
+                bot.style.display = 'block';
+                jar.style.display = 'none';
+                btnBot.style.background = '#e5e7eb'; // color border
+                btnBot.style.color = '#fff';
+                btnJar.style.background = '#f3f4f6';
+                btnJar.style.color = '#374151';
+            } else {
+                bot.style.display = 'none';
+                jar.style.display = 'block';
+                btnJar.style.background = '#e5e7eb';
+                btnJar.style.color = '#fff';
+                btnBot.style.background = '#f3f4f6';
+                btnBot.style.color = '#374151';
             }
         }
+
+        function calcBotella(input) {
+            const container = input.closest('.beb-botella');
+            const alm = parseInt(container.querySelector('.input-almacen').value) || 0;
+            const ref = parseInt(container.querySelector('.input-refri').value) || 0;
+            const tot = alm + ref;
+            container.querySelector('.lbl-total-botella').textContent = tot;
+        }
+
+        function calcJarra(input) {
+            const container = input.closest('.beb-jarra');
+            const jarras = parseInt(container.querySelector('.input-jarras').value) || 0;
+            const vasos = parseInt(container.querySelector('.input-vasos').value) || 0;
+            const tot = jarras * vasos;
+            container.querySelector('.lbl-total-jarra').textContent = tot;
+            
+            // Asignar al input oculto
+            const ctrl = input.closest('.beb-ctrl');
+            ctrl.querySelector('.input-real-stock').value = tot;
+        }
+
+        function syncRealStock(input) {
+            const ctrl = input.closest('.beb-ctrl');
+            if (ctrl) {
+                ctrl.querySelector('.input-real-stock').value = input.value;
+            }
+            actualizarTotal();
+        }
+
+        // Ejecutar cálculo inicial
+        document.addEventListener('DOMContentLoaded', () => {
+            actualizarTotal();
+        });
+
     </script>
     @endpush
 </x-app-layout>

@@ -84,27 +84,41 @@
                     <div style="border-radius:14px; overflow:hidden; border:2px solid {{ $borderColor }}; box-shadow:0 3px 10px rgba(0,0,0,.1); display:flex; flex-direction:column; background:#ffffff;">
 
                         {{-- ENCABEZADO DE COMANDA --}}
-                        <div style="background:{{ $hBg }}; padding:14px 16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-                            <div>
-                                <div style="color:rgba(255,255,255,0.6); font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:4px;">
-                                    Comanda #{{ $comanda['idcomanda'] }} &middot; {{ $comanda['area_cocina'] }}
+                        <div style="background:{{ $hBg }}; padding:14px 16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom: 4px solid {{ strtolower($comanda['tipo_orden']) === 'llevar' ? '#f97316' : 'transparent' }};">
+                            <div style="flex: 1;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                                    <span style="color:#ffffff; font-size:28px; font-weight:900; line-height:1;">
+                                        Pedido #{{ $comanda['idorden'] ?? '—' }}
+                                    </span>
+                                    <span style="flex-shrink:0; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:800; {{ $badgeStyle }}; height: fit-content;">
+                                        {{ $badgeLabel }}
+                                    </span>
                                 </div>
-                                <div style="color:#ffffff; font-size:17px; font-weight:900; line-height:1.2; display:flex; align-items:center; gap:7px;">
-                                    @if($comanda['idmesa'])
-                                        <svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;opacity:.75;flex-shrink:0" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 6h18M3 14h18M3 18h18"/></svg>
-                                        <span>Mesa {{ $comanda['idmesa'] }}</span>
+
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                    <div style="color:rgba(255,255,255,0.8); font-size:11px; font-weight:700; text-transform:uppercase;">
+                                        Comanda #{{ $comanda['idcomanda'] }} &middot; {{ $comanda['area_cocina'] }}
+                                    </div>
+                                    <div style="color:#fde047; font-size:12px; font-weight:800;">
+                                        ⏱ {{ \Carbon\Carbon::parse($comanda['hora_entrada'])->format('H:i') }}
+                                        &middot; Prioridad: {{ $comanda['prioridad'] }}
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+                                    @if(strtolower($comanda['tipo_orden']) === 'llevar' || strtolower($comanda['tipo_orden']) === 'delivery')
+                                        <span style="background:#ea580c; color:#fff; padding:4px 10px; border-radius:6px; font-weight:900; font-size:13px; text-transform:uppercase; letter-spacing:1px; display:inline-flex; align-items:center; gap:5px;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                            PARA LLEVAR (ENVASES)
+                                        </span>
                                     @else
-                                        <svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;opacity:.75;flex-shrink:0" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                        <span>{{ $comanda['tipo_orden'] }}</span>
+                                        <span style="background:rgba(255,255,255,0.2); color:#fff; padding:4px 10px; border-radius:6px; font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:5px;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 6h18M3 14h18M3 18h18"/></svg>
+                                            Mesa {{ $comanda['idmesa'] ?? '—' }} (PLATOS LOCAL)
+                                        </span>
                                     @endif
                                 </div>
-                                <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-top:3px;">
-                                    Orden #{{ $comanda['idorden'] ?? '—' }} &middot; {{ $comanda['tipo_orden'] }}
-                                </div>
                             </div>
-                            <span style="flex-shrink:0; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:800; {{ $badgeStyle }}; white-space:nowrap;">
-                                {{ $badgeLabel }}
-                            </span>
                         </div>
 
                         {{-- NOTA --}}

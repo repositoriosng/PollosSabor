@@ -121,7 +121,6 @@ class CajaController extends Controller
             'fecha_cierre' => now(),
             'monto_cierre_real' => $request->monto_cierre_real,
             'monto_cierre_sistema' => $request->monto_cierre_sistema,
-            'diferencia' => $diferencia,
             'estado' => 'Cerrado',
         ]);
 

@@ -9,6 +9,15 @@ class ComandaController extends Controller
 {
     public function index()
     {
+        $turnoAbierto = \App\Models\TurnoCaja::where('estado', 'Abierto')->first();
+        if ($turnoAbierto) {
+            $condicionFecha = "c.hora_entrada >= ?";
+            $paramFecha = $turnoAbierto->fecha_apertura;
+        } else {
+            $condicionFecha = "DATE(c.hora_entrada) = ?";
+            $paramFecha = now()->toDateString();
+        }
+
         $rows = DB::select(
             "SELECT
                 c.idcomanda,
@@ -17,6 +26,7 @@ class ComandaController extends Controller
                 c.estado AS estado_comanda,
                 c.prioridad,
                 c.observaciones AS nota_comanda,
+                oa.idorden,
                 oa.idmesa,
                 oa.tipo_orden,
                 ic.iditemcomanda,
@@ -29,12 +39,15 @@ class ComandaController extends Controller
             FROM comanda c
             JOIN ordenatencion oa ON oa.idorden = c.idorden
             JOIN item_comanda ic ON ic.idcomanda = c.idcomanda
-            JOIN presentacion pt ON pt.id_presentacion = ic.iddetalle
+            JOIN detalle_orden dt ON dt.iddetalle = ic.iddetalle
+            JOIN presentacion pt ON pt.id_presentacion = dt.id_presentacion
             JOIN tipo_presentacion tp ON tp.id_tipo = pt.id_tipo
             JOIN producto pr ON pr.idproducto = pt.idproducto
             WHERE c.estado IN ('Pendiente', 'EnPreparacion')
               AND ic.estado <> 'Cancelado'
-            ORDER BY c.prioridad DESC, c.hora_entrada, c.idcomanda"
+              AND {$condicionFecha}
+            ORDER BY c.prioridad DESC, c.hora_entrada, c.idcomanda",
+            [$paramFecha]
         );
 
         $comandas = [];
@@ -48,6 +61,7 @@ class ComandaController extends Controller
                     'estado_comanda' => $row->estado_comanda,
                     'prioridad' => $row->prioridad,
                     'nota_comanda' => $row->nota_comanda,
+                    'idorden' => $row->idorden,
                     'idmesa' => $row->idmesa,
                     'tipo_orden' => $row->tipo_orden,
                     'items' => [],

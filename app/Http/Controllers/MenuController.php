@@ -49,7 +49,7 @@ class MenuController extends Controller
         $menu = Menu::where('activo', true)
             ->whereIn('fecha', [$hoy, $fechaNegocio])
             ->orderByDesc('fecha')
-            ->with(['items.presentacion.producto', 'items.presentacion.tipoPresentacion'])
+            ->with(['items.presentacion.producto.almacen', 'items.presentacion.tipoPresentacion'])
             ->first();
 
         $mesaSeleccionada = null;
@@ -57,7 +57,31 @@ class MenuController extends Controller
             $mesaSeleccionada = \App\Models\Mesa::find($request->mesa);
         }
 
-        return view('pos.index', compact('menu', 'mesaSeleccionada'));
+        $mesas = \App\Models\Mesa::orderBy('descripcion')->get();
+
+        // 5. Obtener el historial de órdenes del turno actual con el total REAL
+        $queryOrdenes = DB::table('ordenatencion')
+            ->leftJoin('mesa', 'ordenatencion.idmesa', '=', 'mesa.idmesa')
+            ->leftJoin(
+                DB::raw('(SELECT idorden, SUM(subtotal) as total_real FROM detalle_orden GROUP BY idorden) as det'),
+                'det.idorden', '=', 'ordenatencion.idorden'
+            )
+            ->select(
+                'ordenatencion.*',
+                'mesa.descripcion as nombre_mesa',
+                DB::raw('COALESCE(det.total_real, ordenatencion.montototal) as total_real')
+            )
+            ->orderByDesc('ordenatencion.idorden');
+
+        if ($turnoAbierto) {
+            $queryOrdenes->where('ordenatencion.fecha_hora_apertura', '>=', $turnoAbierto->fecha_apertura);
+        } else {
+            $queryOrdenes->whereDate('ordenatencion.fecha_hora_apertura', $hoy);
+        }
+        
+        $ordenesHoy = $queryOrdenes->get();
+
+        return view('pos.index', compact('menu', 'mesas', 'mesaSeleccionada', 'ordenesHoy'));
     }
 
     public function storeOrder(Request $request)
@@ -90,9 +114,17 @@ class MenuController extends Controller
             return back()->with('error', 'No se puede procesar la orden: No hay un turno de caja abierto. Por favor, realiza la Apertura de Caja primero.');
         }
 
+        // Calcular total desde la BD (precio real de las presentaciones, no el enviado por el form)
+        // Esto evita manipulación del precio desde el frontend
+        $presIds = array_column($items, 'presentacion_id');
+        $preciosBD = DB::table('presentacion')
+            ->whereIn('id_presentacion', $presIds)
+            ->pluck('precio_venta', 'id_presentacion');
+
         $total = 0;
         foreach ($items as $item) {
-            $total += (int) $item['cantidad'] * (float) $item['precio'];
+            $precioReal = (float) ($preciosBD[$item['presentacion_id']] ?? $item['precio']);
+            $total += (int) $item['cantidad'] * $precioReal;
         }
 
         // Validar pago en efectivo
@@ -176,7 +208,7 @@ class MenuController extends Controller
             ]);
 
             // 5. Detalles y Comandas
-            $presentaciones = Presentacion::with('areaCocina')
+            $presentaciones = Presentacion::with(['areaCocina', 'producto'])
                 ->whereIn('id_presentacion', array_column($items, 'presentacion_id'))
                 ->get()
                 ->keyBy('id_presentacion');
@@ -214,13 +246,45 @@ class MenuController extends Controller
                     'estado_item' => 'Pendiente',
                     'observaciones' => $item['observaciones'] ?? null,
                 ], 'iddetalle');
+                
+                // --- DESCUENTO DE STOCK ---
+                $pres = $presentaciones->get($item['presentacion_id']);
+                if ($pres && $pres->producto && $pres->producto->es_de_almacen) {
+                    DB::table('producto_almacen')
+                        ->where('idproducto', $pres->idproducto)
+                        ->decrement('stock', $cantidad);
+                } else {
+                    DB::table('lista_menu')
+                        ->where('idmenu', $item['menu_id'])
+                        ->where('id_presentacion', $item['presentacion_id'])
+                        ->decrement('stock_diario', $cantidad);
+                }
+                // --------------------------
 
                 $detalleIds[] = [
-                    'iddetalle' => $iddetalle,
-                    'presentacion_id' => $item['presentacion_id'],
-                    'observaciones' => $item['observaciones'] ?? null,
+                    'iddetalle'      => $iddetalle,
+                    'presentacion_id'=> $item['presentacion_id'],
+                    'observaciones'  => $item['observaciones'] ?? null,
                 ];
             }
+
+            // Recalcular total real sumando los subtotales guardados (fuente de verdad)
+            $totalReal = DB::table('detalle_orden')
+                ->where('idorden', $idorden)
+                ->sum('subtotal');
+
+            // Actualizar la orden con el total correcto
+            DB::table('ordenatencion')
+                ->where('idorden', $idorden)
+                ->update(['montototal' => $totalReal]);
+
+            // Actualizar también la factura
+            DB::table('factura')
+                ->where('idorden', $idorden)
+                ->update(['monto_total' => $totalReal, 'monto_base_cf' => $totalReal]);
+
+            // Usar $totalReal para el resto del proceso
+            $total = $totalReal;
 
             foreach ($comandaGroups as $area => $groupItems) {
                 $idcomanda = DB::table('comanda')->insertGetId([
@@ -244,10 +308,26 @@ class MenuController extends Controller
                 }
             }
 
+            // 6. Registro en Bitácora
+            DB::table('bitacora')->insert([
+                'idpersona_usuario' => auth()->user()->idpersona ?? null,
+                'fecha_hora' => now(),
+                'tabla_afectada' => 'ordenatencion',
+                'accion' => 'INSERT',
+                'descripcion_cambio' => "Creación de Orden #$idorden (Total: Bs. $total) - POS",
+            ]);
+
+            // 7. Ocupar la mesa si es un pedido local
+            $idmesa = $request->input('idmesa');
+            if ($request->input('tipo_orden') === 'DineIn' && $idmesa) {
+                DB::table('mesa')->where('idmesa', $idmesa)->update(['estado_mesa' => 'Ocupada']);
+            }
+
             DB::commit();
 
             return redirect()->route('orden.recibo', $idorden)->with([
                 'success' => 'Venta procesada exitosamente.',
+                'orden_id' => $idorden, // Asegurarse que se pasa el ID para la popup del recibo
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -319,7 +399,7 @@ class MenuController extends Controller
                 $insert[] = [
                     'idmenu' => $menu->idmenu,
                     'id_presentacion' => $idPresentacion,
-                    'stock_diario' => 999,
+                    'stock_diario' => 0,
                     'precio_oferta' => null,
                 ];
             }
@@ -364,5 +444,15 @@ class MenuController extends Controller
         }
 
         return view('menu.recibo', compact('orden', 'detalles', 'factura', 'pago', 'cambio'));
+    }
+
+    public function liberarMesa($id)
+    {
+        try {
+            DB::table('mesa')->where('idmesa', $id)->update(['estado_mesa' => 'Disponible']);
+            return response()->json(['success' => true, 'message' => 'Mesa liberada correctamente']);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => 'Error al liberar mesa: ' . $e->getMessage()], 500);
+        }
     }
 }

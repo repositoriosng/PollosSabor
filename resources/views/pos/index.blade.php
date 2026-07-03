@@ -40,6 +40,16 @@
                 @endif
             </div>
             <div class="tb-right">
+                <button type="button" onclick="openHistorialModal()" 
+                    style="background:var(--card-bg); border:1px solid var(--border); border-radius:6px; padding:.3rem .75rem; font-size:.75rem; font-weight:700; color:var(--txt-1); cursor:pointer; display:flex; align-items:center; gap:4px; margin-right:.5rem; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Historial Hoy
+                </button>
+                <button type="button" onclick="openMesasModal()" 
+                    style="background:var(--card-bg); border:1px solid var(--border); border-radius:6px; padding:.3rem .75rem; font-size:.75rem; font-weight:700; color:var(--txt-1); cursor:pointer; display:flex; align-items:center; gap:4px; margin-right:.5rem; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Mesas
+                </button>
                 <div class="tb-dot"></div>
                 <span class="tb-user">{{ auth()->user()->name ?? 'Usuario' }}</span>
             </div>
@@ -104,6 +114,14 @@
                                 @endif
 
                                 <div class="prod-overlay">
+                                    @php
+                                        $stockMostrado = $producto->es_de_almacen 
+                                            ? ($producto->almacen->stock ?? 0) 
+                                            : $item->stock_diario;
+                                    @endphp
+                                    <div style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:#fff; font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; z-index:10;">
+                                        {{ $stockMostrado }} disp.
+                                    </div>
                                     @if($item->precio_oferta)
                                         <span class="prod-badge">Oferta</span>
                                     @endif
@@ -126,22 +144,37 @@
                             <span class="order-title">Orden</span>
                             <span class="order-count-badge" id="cart-count">0</span>
                         </div>
-                        <div class="order-meta">
-                            <div>
-                                <div class="meta-label">Tipo</div>
-                                <select id="meta-tipo" class="meta-input meta-select">
-                                    <option value="DineIn">Local</option>
-                                    <option value="Llevar">Para Llevar</option>
-                                    <option value="Delivery">Delivery</option>
-                                </select>
+
+                        {{-- Tipo de Pedido con botones grandes --}}
+                        <div style="margin-bottom: .75rem;">
+                            <div class="meta-label" style="font-size:.7rem; margin-bottom:.4rem;">Tipo de Pedido</div>
+                            <div style="display:flex; gap:.4rem;">
+                                <button type="button" id="tipo-local" onclick="setTipo('DineIn')"
+                                    style="flex:1; padding:.55rem .3rem; border-radius:6px; border:2px solid var(--accent); background:var(--accent); color:#fff; font-size:.75rem; font-weight:800; cursor:pointer; transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                    <span>Local</span>
+                                </button>
+                                <button type="button" id="tipo-llevar" onclick="setTipo('Llevar')"
+                                    style="flex:1; padding:.55rem .3rem; border-radius:6px; border:2px solid var(--border); background:var(--card-bg); color:var(--txt-2); font-size:.75rem; font-weight:800; cursor:pointer; transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                    <span>Llevar</span>
+                                </button>
                             </div>
+                        </div>
+
+                        {{-- Mesa --}}
+                        <div id="mesa-row" style="display:grid; grid-template-columns:1fr; gap:.5rem;">
                             <div>
-                                <div class="meta-label">Mesa</div>
-                                <input type="number" id="meta-mesa" min="1" placeholder="—" class="meta-input">
-                            </div>
-                            <div class="order-meta-full">
-                                <div class="meta-label">Comensales</div>
-                                <input type="number" id="meta-comensales" min="1" placeholder="—" class="meta-input">
+                                <div class="meta-label" style="font-size:.7rem; margin-bottom:.3rem;">🪑 Mesa Seleccionada</div>
+                                <div style="display:flex; gap:0.5rem; align-items:center;">
+                                    <input type="hidden" id="meta-mesa" value="">
+                                    <div id="mesa-display" style="flex:1; padding:.5rem .6rem; border:1px solid var(--border); border-radius:6px; background:var(--card-bg); font-size:.85rem; color:var(--txt-1); font-weight:600;">
+                                        — Sin mesa
+                                    </div>
+                                    <button type="button" onclick="openMesasModal()" style="padding:.5rem .75rem; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:.8rem; transition:all 0.2s;">
+                                        Elegir Mesa
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -161,16 +194,24 @@
                     {{-- Footer con total y botón --}}
                     <div class="order-footer">
                         <div class="total-row">
-                            <span class="total-label">Total</span>
-                            <span id="cart-total">Bs. 0.00</span>
+                            <span class="total-label">Total a Cobrar</span>
+                            <span id="cart-total" style="font-size:2rem; font-weight:900;">Bs. 0.00</span>
+                        </div>
+
+                        {{-- Botones de monto rápido --}}
+                        <div id="quick-cash-row" style="display:flex; gap:.35rem; margin-bottom:.65rem; display:none;">
+                            <span style="font-size:.65rem; color:var(--txt-3); font-weight:600; align-self:center; white-space:nowrap;">💵 Rápido:</span>
+                            <button type="button" class="quick-cash-btn" onclick="setQuickCash(20)" style="flex:1; padding:.35rem .2rem; border-radius:5px; border:1px solid var(--border); background:#f8fafc; font-size:.7rem; font-weight:700; cursor:pointer;">Bs.20</button>
+                            <button type="button" class="quick-cash-btn" onclick="setQuickCash(50)" style="flex:1; padding:.35rem .2rem; border-radius:5px; border:1px solid var(--border); background:#f8fafc; font-size:.7rem; font-weight:700; cursor:pointer;">Bs.50</button>
+                            <button type="button" class="quick-cash-btn" onclick="setQuickCash(100)" style="flex:1; padding:.35rem .2rem; border-radius:5px; border:1px solid var(--border); background:#f8fafc; font-size:.7rem; font-weight:700; cursor:pointer;">Bs.100</button>
+                            <button type="button" class="quick-cash-btn" onclick="setQuickCash(200)" style="flex:1; padding:.35rem .2rem; border-radius:5px; border:1px solid var(--border); background:#f8fafc; font-size:.7rem; font-weight:700; cursor:pointer;">Bs.200</button>
                         </div>
 
                         <form id="pos-form" action="{{ route('menu.order.store') }}" method="POST">
                             @csrf
                             {{-- Campos sincronizados por JS al submit --}}
-                            <input type="hidden" name="tipo_orden"     id="hidden-tipo">
+                            <input type="hidden" name="tipo_orden"     id="hidden-tipo" value="DineIn">
                             <input type="hidden" name="idmesa"         id="hidden-mesa">
-                            <input type="hidden" name="nro_comensales" id="hidden-comensales">
                             <div id="hidden-inputs-container"></div>
                             
                             {{-- Campos del Checkout Modal --}}
@@ -180,8 +221,10 @@
                             <input type="hidden" name="monto_recibido" id="hidden-monto_recibido">
                             <input type="hidden" name="nro_transaccion" id="hidden-nro_transaccion">
 
-                            <button type="button" id="btn-submit-order" onclick="openCheckoutModal()" disabled>
-                                Cobrar y Enviar Orden
+                            <button type="button" id="btn-submit-order" onclick="openCheckoutModal()" disabled
+                                style="font-size:1rem; padding:1rem; letter-spacing:.04em; display:flex; justify-content:center; align-items:center; gap:.5rem;">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                Cobrar Orden
                             </button>
                         </form>
                     </div>
@@ -232,21 +275,16 @@
                 <!-- Método de Pago -->
                 <div>
                     <h4 class="text-sm font-bold text-gray-700 mb-3 border-b pb-1">Método de Pago</h4>
-                    <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="grid grid-cols-2 gap-3 mb-4">
                         <label class="flex flex-col items-center justify-center border-2 border-gray-200 rounded-lg p-3 cursor-pointer hover:border-orange-500 transition chk-metodo-label" data-metodo="Efectivo">
                             <input type="radio" name="metodo_pago_sel" value="Efectivo" class="hidden" checked onchange="togglePaymentMethod()">
-                            <span class="text-2xl mb-1">💵</span>
+                            <svg class="w-8 h-8 mb-1 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span class="text-xs font-bold text-gray-700">Efectivo</span>
                         </label>
                         <label class="flex flex-col items-center justify-center border-2 border-gray-200 rounded-lg p-3 cursor-pointer hover:border-orange-500 transition chk-metodo-label" data-metodo="QR">
                             <input type="radio" name="metodo_pago_sel" value="QR" class="hidden" onchange="togglePaymentMethod()">
-                            <span class="text-2xl mb-1">📱</span>
+                            <svg class="w-8 h-8 mb-1 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                             <span class="text-xs font-bold text-gray-700">Pago QR</span>
-                        </label>
-                        <label class="flex flex-col items-center justify-center border-2 border-gray-200 rounded-lg p-3 cursor-pointer hover:border-orange-500 transition chk-metodo-label" data-metodo="Tarjeta">
-                            <input type="radio" name="metodo_pago_sel" value="Tarjeta" class="hidden" onchange="togglePaymentMethod()">
-                            <span class="text-2xl mb-1">💳</span>
-                            <span class="text-xs font-bold text-gray-700">Tarjeta</span>
                         </label>
                     </div>
 
@@ -278,6 +316,129 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                     Confirmar Pago
                 </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ── Mapa de Mesas Modal ── --}}
+    <div id="mesas-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl overflow-hidden" style="max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 flex-shrink-0">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Mapa de Mesas
+                </h3>
+                <button onclick="closeMesasModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto" style="flex: 1; background: #f8fafc;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem;">
+                    @foreach($mesas as $mesa)
+                        @php 
+                            $isOcupada = (strtolower($mesa->estado_mesa) === 'ocupada' || strtolower($mesa->estado_mesa) === 'ocupado'); 
+                        @endphp
+                        <div class="relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition shadow-sm {{ $isOcupada ? 'bg-red-50 border-red-300' : 'bg-green-50 border-green-300 hover:border-green-500' }}" 
+                             style="min-height: 120px; cursor: {{ $isOcupada ? 'default' : 'pointer' }};"
+                             @if(!$isOcupada) onclick="seleccionarMesa({{ $mesa->idmesa }}, '{{ $mesa->descripcion }}', '{{ $mesa->capacidad }}')" @endif>
+                             
+                            <div class="text-3xl mb-2">{{ $isOcupada ? '🍽️' : '🪑' }}</div>
+                            <h4 class="font-bold text-gray-800 text-center text-sm">{{ $mesa->descripcion }}</h4>
+                            
+                            @if($mesa->capacidad)
+                                <div class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                    {{ $mesa->capacidad }} pers.
+                                </div>
+                            @endif
+
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full mt-2 {{ $isOcupada ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700' }}">
+                                {{ $isOcupada ? 'Ocupada' : 'Disponible' }}
+                            </span>
+                            
+                            @if($isOcupada)
+                                <button type="button" onclick="event.stopPropagation(); liberarMesa({{ $mesa->idmesa }}, '{{ $mesa->descripcion }}')" class="absolute inset-0 w-full h-full opacity-0 hover:opacity-100 bg-red-900 bg-opacity-80 text-white font-bold rounded-xl flex items-center justify-center transition backdrop-blur-sm">
+                                    Liberar Mesa
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center flex-shrink-0">
+                <div class="flex gap-4 text-sm font-medium">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-green-400 inline-block"></span> Disponible</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-400 inline-block"></span> Ocupada</span>
+                </div>
+                <button type="button" onclick="closeMesasModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded font-medium hover:bg-gray-300 transition">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ── Historial de Ventas Hoy Modal ── --}}
+    <div id="historial-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl overflow-hidden" style="max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 flex-shrink-0">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Historial de Ventas (Hoy)
+                </h3>
+                <button onclick="closeHistorialModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto" style="flex: 1; background: #fff;">
+                @if(isset($ordenesHoy) && $ordenesHoy->count() > 0)
+                    <table class="min-w-full text-left text-sm whitespace-nowrap">
+                        <thead class="uppercase tracking-wider border-b-2 border-gray-200 text-gray-500 font-bold bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-4 py-3"># Orden</th>
+                                <th scope="col" class="px-4 py-3">Hora</th>
+                                <th scope="col" class="px-4 py-3">Tipo</th>
+                                <th scope="col" class="px-4 py-3 text-right">Monto</th>
+                                <th scope="col" class="px-4 py-3 text-center">Recibo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php $totalDia = 0; @endphp
+                            @foreach($ordenesHoy as $ord)
+                                @php $totalDia += $ord->total_real; @endphp
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-bold text-gray-800"># {{ $ord->idorden }}</td>
+                                    <td class="px-4 py-3 text-gray-600">{{ \Carbon\Carbon::parse($ord->fecha_hora_apertura)->format('H:i') }}</td>
+                                    <td class="px-4 py-3">
+                                        @if($ord->tipo_orden == 'DineIn')
+                                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-md text-xs font-bold">🍽️ Local</span>
+                                        @else
+                                            <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-md text-xs font-bold">🛍️ Llevar</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-bold text-green-600">Bs. {{ number_format($ord->total_real, 2) }}</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <button type="button" onclick="abrirRecibo({{ $ord->idorden }})" class="text-orange-500 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-1 rounded-md transition font-medium text-xs">
+                                            Ver Ticket
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @else
+                    <div class="text-center py-10 text-gray-500">
+                        <div class="text-4xl mb-3">📭</div>
+                        <p>No hay ventas registradas el día de hoy.</p>
+                    </div>
+                @endif
+            </div>
+
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center flex-shrink-0">
+                <div class="font-bold text-gray-800">
+                    Total Recaudado: <span class="text-xl text-green-600 ml-2">Bs. {{ isset($totalDia) ? number_format($totalDia, 2) : number_format($ordenesHoy->sum('total_real'), 2) }}</span>
+                </div>
+                <button type="button" onclick="closeHistorialModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded font-medium hover:bg-gray-300 transition">Cerrar</button>
             </div>
         </div>
     </div>

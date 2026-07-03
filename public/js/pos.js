@@ -5,6 +5,51 @@
 
 let cart = [];
 let cartTotalValue = 0;
+let tipoOrdenActual = 'DineIn';
+
+/* ─────────────────────────────────────────
+   Selector de Tipo de Pedido
+───────────────────────────────────────── */
+function setTipo(tipo) {
+    tipoOrdenActual = tipo;
+    document.getElementById('hidden-tipo').value = tipo;
+
+    // Resetear estilos de todos los botones
+    ['local','llevar'].forEach(id => {
+        const btn = document.getElementById('tipo-' + id);
+        if (btn) {
+            btn.style.borderColor = 'var(--border)';
+            btn.style.background  = 'var(--card-bg)';
+            btn.style.color       = 'var(--txt-2)';
+        }
+    });
+
+    // Resaltar el activo
+    const idMap = { 'DineIn': 'local', 'Llevar': 'llevar' };
+    const activeBtn = document.getElementById('tipo-' + idMap[tipo]);
+    if (activeBtn) {
+        activeBtn.style.borderColor = 'var(--accent)';
+        activeBtn.style.background  = 'var(--accent)';
+        activeBtn.style.color       = '#fff';
+    }
+
+    // Mostrar/ocultar campo de mesa solo para DineIn
+    const mesaRow = document.getElementById('mesa-row');
+    if (mesaRow) {
+        mesaRow.style.display = (tipo === 'DineIn') ? 'grid' : 'none';
+    }
+}
+
+/* ─────────────────────────────────────────
+   Botones de Efectivo Rápido
+───────────────────────────────────────── */
+function setQuickCash(monto) {
+    const input = document.getElementById('chk-monto-recibido');
+    if (input) {
+        input.value = monto;
+        calcularCambio();
+    }
+}
 
 /* ─────────────────────────────────────────
    Add to cart
@@ -58,6 +103,8 @@ function renderCart() {
         countEl.textContent = '0';
         totalEl.textContent = 'Bs. 0.00';
         cartTotalValue = 0;
+        const quickRow = document.getElementById('quick-cash-row');
+        if (quickRow) quickRow.style.display = 'none';
         return;
     }
 
@@ -86,19 +133,33 @@ function renderCart() {
         `;
         list.appendChild(div);
 
-        hiddenC.innerHTML += `
-            <input type="hidden" name="items[${index}][presentacion_id]" value="${item.presId}">
-            <input type="hidden" name="items[${index}][menu_id]"         value="${item.menuId}">
-            <input type="hidden" name="items[${index}][precio]"          value="${item.precio}">
-            <input type="hidden" name="items[${index}][cantidad]"        value="${item.qty}">
-            <input type="hidden" name="items[${index}][observaciones]"   value="${item.obs}">
-        `;
+        // ✅ FIX CRÍTICO: Usar createElement en vez de innerHTML += 
+        // El innerHTML += destruye y recrea el DOM, eliminando inputs anteriores
+        // del array items[], provocando que solo llegue el último al servidor.
+        const fields = [
+            ['presentacion_id', item.presId],
+            ['menu_id',         item.menuId],
+            ['precio',          item.precio],
+            ['cantidad',        item.qty],
+            ['observaciones',   item.obs],
+        ];
+        fields.forEach(([key, val]) => {
+            const inp = document.createElement('input');
+            inp.type  = 'hidden';
+            inp.name  = `items[${index}][${key}]`;
+            inp.value = val;
+            hiddenC.appendChild(inp);
+        });
     });
 
     cartTotalValue      = total;
     countEl.textContent = count;
     totalEl.textContent = 'Bs. ' + total.toFixed(2);
     btnSubmit.disabled  = false;
+
+    // Mostrar botones de efectivo rápido cuando hay items
+    const quickRow = document.getElementById('quick-cash-row');
+    if (quickRow) quickRow.style.display = 'flex';
 }
 
 /* ─────────────────────────────────────────
@@ -115,6 +176,9 @@ function filterProducts(q) {
    DOMContentLoaded
 ───────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', function () {
+    // Inicializar tipo de pedido en Local por defecto
+    setTipo('DineIn');
+
     // Resaltar método de pago al hacer clic
     document.querySelectorAll('.chk-metodo-label').forEach(label => {
         label.addEventListener('click', function () {
@@ -132,6 +196,12 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.key === 'Enter') { e.preventDefault(); buscarCliente(); }
         });
     }
+
+    // Mostrar botón de efectivo rapido y pre-llenarlo al abrir modal
+    document.addEventListener('quick-cash-opened', function(e) {
+        const input = document.getElementById('chk-monto-recibido');
+        if (input && e.detail) input.value = e.detail;
+    });
 });
 
 /* ─────────────────────────────────────────
@@ -139,12 +209,12 @@ document.addEventListener('DOMContentLoaded', function () {
 ───────────────────────────────────────── */
 function openCheckoutModal() {
     document.getElementById('checkout-total-display').textContent = 'Bs. ' + cartTotalValue.toFixed(2);
-    document.getElementById('chk-cambio-display').textContent = 'Bs. 0.00';
-    document.getElementById('chk-cambio-display').style.color = '';
-    document.getElementById('chk-monto-recibido').value  = '';
+    // document.getElementById('chk-monto-recibido').value  = ''; // No limpiar para permitir efectivo rápido
     document.getElementById('chk-ci').value              = '';
     document.getElementById('chk-nombre').value          = '';
     document.getElementById('chk-nro-transaccion').value = '';
+    
+    calcularCambio(); // Calcular el cambio basado en si hay o no monto pre-ingresado
 
     // Resetear a Efectivo
     const radEfectivo = document.querySelector('input[name="metodo_pago_sel"][value="Efectivo"]');
@@ -258,9 +328,72 @@ function confirmCheckout() {
     document.getElementById('hidden-metodo_pago').value  = metodo;
 
     // Sincronizar meta-campos de la orden
-    document.getElementById('hidden-tipo').value         = document.getElementById('meta-tipo').value;
-    document.getElementById('hidden-mesa').value         = document.getElementById('meta-mesa').value;
-    document.getElementById('hidden-comensales').value   = document.getElementById('meta-comensales').value;
+    document.getElementById('hidden-mesa').value = document.getElementById('meta-mesa').value;
 
     document.getElementById('pos-form').submit();
+}
+
+/* ─────────────────────────────────────────
+   MAPA DE MESAS MODAL
+───────────────────────────────────────── */
+function openMesasModal() {
+    document.getElementById('mesas-modal').classList.remove('hidden');
+}
+
+function closeMesasModal() {
+    document.getElementById('mesas-modal').classList.add('hidden');
+}
+
+function liberarMesa(idMesa, nombreMesa) {
+    if (!confirm('¿Estás seguro de marcar la ' + nombreMesa + ' como Disponible?')) return;
+
+    fetch('/pos/mesas/' + idMesa + '/liberar', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert('Mesa liberada correctamente.');
+            location.reload(); // Recargar para actualizar los estados de las mesas en el grid y select
+        } else {
+            alert(data.message || 'Error al liberar la mesa.');
+        }
+    })
+    .catch(e => {
+        console.error(e);
+        alert('Ocurrió un error en la solicitud.');
+    });
+}
+
+function seleccionarMesa(idMesa, descripcion, capacidad) {
+    document.getElementById('meta-mesa').value = idMesa;
+    
+    let display = descripcion;
+    if (capacidad && capacidad > 0) {
+        display += ` (${capacidad}p.)`;
+    }
+    document.getElementById('mesa-display').textContent = display;
+    document.getElementById('mesa-display').style.color = 'var(--txt-0)';
+    document.getElementById('mesa-display').style.borderColor = 'var(--accent)';
+    
+    closeMesasModal();
+}
+
+/* ─────────────────────────────────────────
+   HISTORIAL DE VENTAS MODAL
+───────────────────────────────────────── */
+function openHistorialModal() {
+    document.getElementById('historial-modal').classList.remove('hidden');
+}
+
+function closeHistorialModal() {
+    document.getElementById('historial-modal').classList.add('hidden');
+}
+
+function abrirRecibo(idOrden) {
+    window.open('/orden/' + idOrden + '/recibo', 'Recibo', 'width=400,height=600');
 }

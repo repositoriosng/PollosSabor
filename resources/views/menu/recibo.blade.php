@@ -165,8 +165,10 @@
     <!-- TIPO DE ORDEN -->
     <div style="margin-bottom:4px;">
         <span class="badge">{{ $orden->tipo_orden }}</span>
-        @if($orden->idmesa) &nbsp; <span class="badge">Mesa {{ $orden->idmesa }}</span> @endif
-        @if($orden->nro_comensales) &nbsp; <span>{{ $orden->nro_comensales }} pax</span> @endif
+        @if($orden->idmesa)
+            @php $mesa = DB::table('mesa')->where('idmesa', $orden->idmesa)->first(); @endphp
+            &nbsp; <span class="badge">{{ $mesa->descripcion ?? 'Mesa '.$orden->idmesa }}</span>
+        @endif
     </div>
 
     <hr class="sep-dash">
@@ -200,12 +202,13 @@
 
     <hr class="sep-solid">
 
-    <!-- TOTALES -->
+    {{-- Calcular total real desde los detalles (fuente de verdad) --}}
+    @php $subtotalReal = $detalles->sum('subtotal'); @endphp
     <div class="totals">
         <table>
-            <tr><td>Subtotal</td>     <td>Bs. {{ number_format($orden->montototal, 2) }}</td></tr>
+            <tr><td>Subtotal</td>     <td>Bs. {{ number_format($subtotalReal, 2) }}</td></tr>
             <tr><td>Descuento</td>    <td>Bs. 0.00</td></tr>
-            <tr class="total-row"><td>TOTAL</td><td>Bs. {{ number_format($orden->montototal, 2) }}</td></tr>
+            <tr class="total-row"><td>TOTAL</td><td>Bs. {{ number_format($subtotalReal, 2) }}</td></tr>
         </table>
     </div>
 
@@ -222,8 +225,9 @@
             <tr>
                 <td class="bold">CAMBIO</td>
                 <td style="text-align:right;">
-                    <span class="cambio-display {{ $cambio >= 0 ? 'success' : 'danger' }}">
-                        Bs. {{ number_format($cambio, 2) }}
+                    @php $cambioReal = $pago->monto_pagado - $subtotalReal; @endphp
+                    <span class="cambio-display {{ $cambioReal >= 0 ? 'success' : 'danger' }}">
+                        Bs. {{ number_format($cambioReal, 2) }}
                     </span>
                 </td>
             </tr>
@@ -235,6 +239,14 @@
         </table>
     </div>
     @endif
+
+    <hr class="sep-dash">
+
+    <!-- NUMERO DE PEDIDO PARA EL CLIENTE -->
+    <div class="center" style="margin: 15px 0;">
+        <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 2px;">PEDIDO N°</h2>
+        <div style="font-size: 36px; font-weight: bold;">{{ $orden->idorden }}</div>
+    </div>
 
     <hr class="sep-dash">
 

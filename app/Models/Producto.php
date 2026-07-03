@@ -9,7 +9,7 @@ class Producto extends Model
     protected $table = 'producto';
     protected $primaryKey = 'idproducto';
     public $timestamps = false;
-    protected $fillable = ['nombre', 'descripcion', 'idcategoria', 'imagen'];
+    protected $fillable = ['nombre', 'descripcion', 'idcategoria', 'imagen', 'es_de_almacen'];
 
     // Relación inversa: Un producto pertenece a una categoría
     public function categoria() {
@@ -19,6 +19,10 @@ class Producto extends Model
     // Relación: Un producto tiene muchas presentaciones (1/4 pollo, 1/2 pollo, etc.)
     public function presentaciones() {
         return $this->hasMany(Presentacion::class, 'idproducto', 'idproducto');
+    }
+
+    public function almacen() {
+        return $this->hasOne(ProductoAlmacen::class, 'idproducto', 'idproducto');
     }
     public function getImagenUrlAttribute()
     {
