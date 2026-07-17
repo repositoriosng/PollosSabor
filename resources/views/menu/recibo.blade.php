@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Factura #{{ $factura ? str_pad($factura->nro_factura, 6, '0', STR_PAD_LEFT) : str_pad($orden->idorden, 5, '0', STR_PAD_LEFT) }}</title>
+    <title>Nota de Venta #{{ str_pad($orden->correlativo_turno ?? $orden->idorden, 5, '0', STR_PAD_LEFT) }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -132,33 +132,20 @@
 
     <hr class="sep-solid">
 
-    <!-- DATOS DE FACTURA -->
-    @if($factura)
+    <!-- DATOS DE NOTA DE VENTA -->
     <div class="fact-info">
         <table>
-            <tr><td>FACTURA N°</td>     <td>{{ str_pad($factura->nro_factura, 6, '0', STR_PAD_LEFT) }}</td></tr>
-            <tr><td>Autorizacion</td>   <td>{{ $factura->nro_autorizacion }}</td></tr>
-            <tr><td>Fecha</td>          <td>{{ \Carbon\Carbon::parse($factura->fecha_emision)->format('d/m/Y H:i') }}</td></tr>
-            <tr><td>Vence</td>          <td>{{ \Carbon\Carbon::parse($factura->fecha_limite_emision)->format('d/m/Y') }}</td></tr>
-        </table>
-    </div>
-    @else
-    <div class="fact-info">
-        <table>
-            <tr><td>Ticket N°</td>  <td>{{ str_pad($orden->idorden, 5, '0', STR_PAD_LEFT) }}</td></tr>
+            <tr><td>Nota de Venta N°</td>  <td>{{ str_pad($orden->correlativo_turno ?? $orden->idorden, 5, '0', STR_PAD_LEFT) }}</td></tr>
             <tr><td>Fecha</td>       <td>{{ \Carbon\Carbon::parse($orden->fecha_hora_apertura)->format('d/m/Y H:i') }}</td></tr>
         </table>
     </div>
-    @endif
 
     <!-- DATOS DEL CLIENTE -->
     <div class="client-box">
-        <div class="label">Datos del Comprador</div>
-        @if($factura)
-        <div>NIT/CI: <strong>{{ $factura->ci_nit_comprador }}</strong></div>
-        <div>Nombre: <strong>{{ $factura->razon_social }}</strong></div>
-        @else
-        <div>Consumidor Final</div>
+        <div class="label">Datos del Cliente</div>
+        <div>Nombre: <strong>{{ $clienteNombre ?? 'S/N' }}</strong></div>
+        @if(isset($clienteNIT) && $clienteNIT !== '0')
+        <div>Documento: <strong>{{ $clienteNIT }}</strong></div>
         @endif
     </div>
 
@@ -245,7 +232,7 @@
     <!-- NUMERO DE PEDIDO PARA EL CLIENTE -->
     <div class="center" style="margin: 15px 0;">
         <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 2px;">PEDIDO N°</h2>
-        <div style="font-size: 36px; font-weight: bold;">{{ $orden->idorden }}</div>
+        <div style="font-size: 36px; font-weight: bold;">{{ $orden->correlativo_turno ?? $orden->idorden }}</div>
     </div>
 
     <hr class="sep-dash">
@@ -253,11 +240,8 @@
     <!-- PIE DEL TICKET -->
     <div class="center" style="margin-top:6px;">
         <p class="bold">¡Gracias por su preferencia!</p>
-        <p class="small" style="margin-top:3px;">Este documento es su comprobante de compra</p>
+        <p class="small" style="margin-top:3px;">Este documento es su nota de venta</p>
         <p class="small">Conserve este ticket</p>
-        @if($factura)
-        <p class="small" style="margin-top:5px;">Factura de Prueba — Sistema POS v1.0</p>
-        @endif
     </div>
 
     <script>

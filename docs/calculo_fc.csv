@@ -1,0 +1,17 @@
+#;Factor de Complejidad;Valor (0..5);Justificación
+1;Comunicación de Datos;3;Es un sistema web (cliente-servidor).
+2;Proceso Distribuido;1;Procesamiento centralizado en un solo servidor/host.
+3;Rendimiento;4;Crítico para el Punto de Venta (POS) en horas pico.
+4;Configuración Operacional compartida;2;Se ejecuta en un servidor web estándar.
+5;Ratio de Transacciones;4;Alta frecuencia de pedidos en horarios de almuerzo/cena.
+6;Entrada de Datos EN-LÍNEA;5;Todo el sistema (pedidos, reportes) funciona vía web en línea.
+7;Eficiencia con el Usuario Final;4;Interfaz de Caja y Cocina optimizadas para velocidad.
+8;Actualizaciones EN-LÍNEA;3;Actualización inmediata de stock y comandas.
+9;Complejidad del Proceso Interno;1;Matemática simple (sumas, multiplicaciones, impuestos).
+10;Reusabilidad del Código;2;Uso del estándar MVC de Laravel.
+11;Contempla la Conversión e Instalación;1;Instalación típica de entorno web (Composer/PHP).
+12;Facilidad de Operación (back up, etc.);1;Copias de seguridad estándar de BD.
+13;Instalaciones Múltiples;0;Diseñado actualmente para un solo restaurante.
+14;Facilidad de Cambios;1;Arquitectura ágil, pero sin motor de reglas complejo.
+;;;
+;Factor de Complejidad Total (FCT);32;

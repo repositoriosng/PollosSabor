@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        {{ __('Inventario / Gestión de Productos') }}
+        {{ __('Gestión de Productos') }}
     </x-slot>
 
     {{-- ============================================================ --}}
@@ -110,16 +110,27 @@
                                 </td>
 
                                 <td class="p-4 align-middle">
-                                    <div>
-                                        <div class="font-bold text-slate-800">{{ $prod->nombre }}</div>
-                                        <div class="text-xs text-slate-400">{{ Str::limit($prod->descripcion, 40) }}</div>
+                                    <div class="flex items-center gap-2">
+                                        <div>
+                                            <div class="font-bold text-slate-800">{{ $prod->nombre }}</div>
+                                            <div class="text-xs text-slate-400">{{ Str::limit($prod->descripcion, 40) }}</div>
+                                        </div>
+                                        <button onclick='openEditProducto(@json($prod), @json($categorias))'
+                                            class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition" title="Editar Info Producto">
+                                            ✏️
+                                        </button>
                                     </div>
                                 </td>
 
                                 <td class="p-4 align-middle">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-50 text-orange-700 border border-orange-100">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-50 text-orange-700 border border-orange-100 block w-max mb-1">
                                         {{ $prod->categoria->descripcion ?? 'Sin categoría' }}
                                     </span>
+                                    @if($prod->subcategoria)
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 block w-max">
+                                            {{ $prod->subcategoria->nombre }}
+                                        </span>
+                                    @endif
                                 </td>
 
                                 <td class="p-4 align-middle">
@@ -169,21 +180,32 @@
                                     </div>
                                 </td>
                                 <td class="p-4 align-middle">
-                                    <div>
-                                        <div class="font-bold text-slate-800">{{ $prod->nombre }}</div>
-                                        <div class="text-xs text-slate-400">{{ Str::limit($prod->descripcion, 40) }}</div>
+                                    <div class="flex items-center gap-2">
+                                        <div>
+                                            <div class="font-bold text-slate-800">{{ $prod->nombre }}</div>
+                                            <div class="text-xs text-slate-400">{{ Str::limit($prod->descripcion, 40) }}</div>
+                                        </div>
+                                        <button onclick='openEditProducto(@json($prod), @json($categorias))'
+                                            class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition" title="Editar Info Producto">
+                                            ✏️
+                                        </button>
                                     </div>
                                 </td>
                                 <td class="p-4 align-middle">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-50 text-orange-700 border border-orange-100">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-50 text-orange-700 border border-orange-100 block w-max mb-1">
                                         {{ $prod->categoria->descripcion ?? 'Sin categoría' }}
                                     </span>
+                                    @if($prod->subcategoria)
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 block w-max">
+                                            {{ $prod->subcategoria->nombre }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="p-4 text-center align-middle" colspan="2">
                                     <span class="text-xs text-gray-400 italic">Sin presentaciones</span>
                                 </td>
                                 <td class="p-4 text-center align-middle">
-                                    <button onclick="openAddPresentacion({{ $prod->idproducto }}, '{{ addslashes($prod->nombre) }}')"
+                                    <button onclick="openAddPresentacion({{ $prod->idproducto }}, '{{ addslashes($prod->nombre) }}', {{ $prod->idcategoria }})"
                                         class="px-2 py-2 bg-orange-50 border border-orange-200 text-orange-600 rounded-lg hover:bg-orange-100 transition text-xs font-bold">
                                         + Agregar
                                     </button>
@@ -234,6 +256,13 @@
                         class="w-full border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-200">
                     </select>
                 </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Subcategoría (Opcional)</label>
+                    <select id="edit-idsubcategoria" name="idsubcategoria"
+                        class="w-full border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-200">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" onclick="closeModal('modal-editar-producto')"
                         class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition">Cancelar</button>
@@ -261,12 +290,9 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div class="col-span-2">
                         <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Presentación <span class="text-red-500">*</span></label>
-                        <select name="id_tipo" required
+                        <select id="add-pres-tipo" name="id_tipo" required
                             class="w-full border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-200">
-                            <option value="">-- Seleccionar presentación --</option>
-                            @foreach($tiposPresentacion as $tp)
-                                <option value="{{ $tp->id_tipo }}">{{ $tp->nombre }}</option>
-                            @endforeach
+                            <option value="">-- Cargando... --</option>
                         </select>
                     </div>
                     <div>
@@ -516,18 +542,55 @@
         function openEditProducto(prod, categorias) {
             document.getElementById('edit-nombre').value = prod.nombre;
             document.getElementById('edit-descripcion').value = prod.descripcion || '';
-            const sel = document.getElementById('edit-idcategoria');
-            sel.innerHTML = categorias.map(c =>
+            const selCat = document.getElementById('edit-idcategoria');
+            selCat.innerHTML = categorias.map(c =>
                 `<option value="${c.idcategoria}" ${c.idcategoria == prod.idcategoria ? 'selected' : ''}>${c.descripcion}</option>`
             ).join('');
+            
+            const selSub = document.getElementById('edit-idsubcategoria');
+            
+            // Función para cargar subcategorías
+            const cargarSubcategorias = (idCat, idSubSelected = null) => {
+                selSub.innerHTML = '<option value="">-- Seleccionar --</option>';
+                if (!idCat) return;
+                fetch(`${BASE_URL}/setup/ajax/subcategorias?idcategoria=${idCat}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        data.forEach(sub => {
+                            selSub.innerHTML += `<option value="${sub.idsubcategoria}" ${idSubSelected == sub.idsubcategoria ? 'selected' : ''}>${sub.nombre}</option>`;
+                        });
+                    });
+            };
+
+            // Cargar inicial
+            cargarSubcategorias(prod.idcategoria, prod.idsubcategoria);
+
+            // Escuchar cambios
+            selCat.onchange = function() {
+                cargarSubcategorias(this.value);
+            };
+
             document.getElementById('form-editar-producto').action = `${BASE_URL}/inventario/${prod.idproducto}`;
             openModal('modal-editar-producto');
         }
 
         // ── Agregar Presentación ─────────────────────────────────────
-        function openAddPresentacion(idProducto, nombreProducto) {
+        function openAddPresentacion(idProducto, nombreProducto, idCat) {
             document.getElementById('add-pres-producto-nombre').textContent = '→ ' + nombreProducto;
             document.getElementById('form-add-presentacion').action = `${BASE_URL}/inventario/${idProducto}/presentaciones`;
+            
+            const selTipo = document.getElementById('add-pres-tipo');
+            selTipo.innerHTML = '<option value="">-- Cargando... --</option>';
+            
+            fetch(`${BASE_URL}/setup/ajax/tipospres?idcategoria=${idCat}`)
+                .then(res => res.json())
+                .then(data => {
+                    selTipo.innerHTML = '<option value="">-- Seleccionar presentación --</option>';
+                    data.forEach(tp => {
+                        selTipo.innerHTML += `<option value="${tp.id_tipo}">${tp.nombre}</option>`;
+                    });
+                });
+            
             openModal('modal-add-presentacion');
         }
 

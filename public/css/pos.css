@@ -211,6 +211,17 @@
 
 .prod-card:active { transform: translateY(0); }
 
+.prod-card--agotado {
+    cursor: not-allowed;
+    opacity: 0.55;
+    filter: grayscale(80%);
+}
+.prod-card--agotado:hover {
+    transform: none;
+    border-color: var(--border);
+    box-shadow: none;
+}
+
 .prod-card img {
     width: 100%;
     height: 100%;

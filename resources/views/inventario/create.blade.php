@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        {{ __('Inventario / Nuevo Producto') }}
+        {{ __('Nuevo Producto') }}
     </x-slot>
 
     {{-- ============================================================ --}}
@@ -24,7 +24,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100 bg-gray-50/50">
             <div class="flex items-center gap-3 mb-2">
-                <h3 class="text-2xl font-bold text-gray-800">🍽️ Registrar Nuevo Producto</h3>
+                <h3 class="text-2xl font-bold text-gray-800">Registrar Nuevo Producto</h3>
             </div>
             <p class="text-sm text-gray-500">Completa la información básica del producto y su primera presentación con precio.</p>
         </div>
@@ -34,7 +34,7 @@
 
             {{-- ======== INFORMACIÓN DEL PRODUCTO ======== --}}
             <div class="mb-8">
-                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">📋 Información del Producto</h4>
+                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">Información del Producto</h4>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {{-- Nombre del Producto --}}
@@ -50,7 +50,7 @@
                     {{-- Categoría --}}
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Categoría <span class="text-red-500">*</span></label>
-                        <select name="idcategoria" required
+                        <select name="idcategoria" id="select-categoria" required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition @error('idcategoria') border-red-500 @enderror">
                             <option value="">-- Seleccionar categoría --</option>
                             @foreach($categorias as $cat)
@@ -60,6 +60,18 @@
                             @endforeach
                         </select>
                         @error('idcategoria')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Subcategoría --}}
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Subcategoría (Opcional)</label>
+                        <select name="idsubcategoria" id="select-subcategoria"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition @error('idsubcategoria') border-red-500 @enderror">
+                            <option value="">-- Seleccionar primero categoría --</option>
+                        </select>
+                        @error('idsubcategoria')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -75,20 +87,15 @@
 
             {{-- ======== PRIMERA PRESENTACIÓN ======== --}}
             <div class="mb-8">
-                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">💰 Primera Presentación y Precio</h4>
+                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">Primera Presentación y Precio</h4>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {{-- Tipo de Presentación --}}
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Tipo de Presentación <span class="text-red-500">*</span></label>
-                        <select name="id_tipo" required
+                        <select name="id_tipo" id="select-tipopres" required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition @error('id_tipo') border-red-500 @enderror">
-                            <option value="">-- Seleccionar presentación --</option>
-                            @foreach($tiposPresentacion as $tp)
-                                <option value="{{ $tp->id_tipo }}" {{ old('id_tipo') == $tp->id_tipo ? 'selected' : '' }}>
-                                    {{ $tp->nombre }}
-                                </option>
-                            @endforeach
+                            <option value="">-- Seleccionar categoría primero --</option>
                         </select>
                         @error('id_tipo')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -137,7 +144,7 @@
 
             {{-- ======== RECETA / INSUMOS ======== --}}
             <div class="mb-8">
-                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">🥣 Receta e Insumos</h4>
+                <h4 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-orange-200">Receta e Insumos</h4>
                 <p class="text-sm text-gray-500 mb-4">Agrega los ingredientes necesarios para esta presentación. Puedes registrar varias materias primas aquí.</p>
 
                 <div id="insumos-rows" class="space-y-4">
@@ -235,12 +242,50 @@
 
         function removeInsumoRow(button) {
             button.closest('.grid').remove();
-            
-            // If no rows left, add empty message
             const container = document.getElementById('insumos-rows');
             if (container.children.length === 0) {
                 container.innerHTML = '<p id="empty-insumos-msg" class="text-gray-400 italic text-sm py-4 px-2">No se han agregado insumos. El producto se registrará sin receta (ideal para bebidas o productos envasados).</p>';
             }
+        }
+
+        // AJAX para Subcategorías y Tipos de Presentación
+        const selectCategoria = document.getElementById('select-categoria');
+        const selectSubcategoria = document.getElementById('select-subcategoria');
+        const selectTipopres = document.getElementById('select-tipopres');
+
+        selectCategoria.addEventListener('change', function() {
+            const idCat = this.value;
+            
+            // Limpiar selects
+            selectSubcategoria.innerHTML = '<option value="">-- Seleccionar subcategoría --</option>';
+            selectTipopres.innerHTML = '<option value="">-- Seleccionar presentación --</option>';
+
+            if (!idCat) return;
+
+            // Fetch Subcategorías
+            fetch(`{{ route('setup.ajax.subcategorias') }}?idcategoria=${idCat}`)
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(sub => {
+                        selectSubcategoria.innerHTML += `<option value="${sub.idsubcategoria}">${sub.nombre}</option>`;
+                    });
+                });
+
+            // Fetch Tipos de Presentación
+            fetch(`{{ route('setup.ajax.tipospres') }}?idcategoria=${idCat}`)
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(tp => {
+                        selectTipopres.innerHTML += `<option value="${tp.id_tipo}">${tp.nombre}</option>`;
+                    });
+                });
+        });
+
+        // Trigger change si ya hay una categoría seleccionada (ej. old input)
+        if (selectCategoria.value) {
+            // Nota: Aquí se debería setear el selected de subcategoría y tipo_pres con old(), 
+            // pero para simplificar, se recomienda seleccionar de nuevo
+            selectCategoria.dispatchEvent(new Event('change'));
         }
     </script>
 </x-app-layout>

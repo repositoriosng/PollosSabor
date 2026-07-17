@@ -1,0 +1,332 @@
+﻿// ============================================================
+//  DIAGRAMA ER - SISTEMA RESTAURANT POLLOS SABOR
+//  Formato: DBML para dbdiagram.io
+//  Generado: 2026-07-03
+// ============================================================
+
+// ─── CATÁLOGOS ───────────────────────────────────────────────
+
+Table unidad_medida {
+  id_unidad int [pk, increment]
+  nombre    varchar(50) [not null, unique]
+}
+
+Table tipo_presentacion {
+  id_tipo int [pk, increment]
+  nombre  varchar(80) [not null, unique]
+}
+
+Table area_cocina {
+  id_area int [pk, increment]
+  nombre  varchar(80) [not null, unique]
+}
+
+Table categoria {
+  idcategoria int [pk, increment]
+  descripcion varchar(100) [not null]
+}
+
+Table almacen {
+  id_almacen int [pk, increment]
+  nombre     varchar(100) [not null]
+  direccion  varchar(200)
+}
+
+Table perfiles {
+  idperfil int [pk, increment]
+  nombre   varchar(100) [not null]
+  permisos text [note: "Array JSON de permisos"]
+  estado   boolean [not null, default: true]
+}
+
+// ─── PERSONAS Y USUARIOS ─────────────────────────────────────
+
+Table persona {
+  idpersona int [pk, increment]
+  nombre    varchar(100) [not null]
+  paterno   varchar(100)
+  materno   varchar(100)
+  mail      varchar(150)
+  telefono  varchar(20)
+}
+
+Table users {
+  id                bigint [pk, increment]
+  name              varchar(255) [not null]
+  email             varchar(255) [not null, unique]
+  password          varchar(255) [not null]
+  rol               varchar(50)  [not null, default: "Empleado", note: "Admin|Cajero|Mesero|Cocinero|Almacenero"]
+  estado            boolean      [not null, default: true]
+  idpersona         int
+  idperfil          int
+  remember_token    varchar(100)
+  email_verified_at datetime
+}
+
+Table cliente {
+  idpersona      int [pk, ref: > persona.idpersona]
+  ci_nit         varchar(20)
+  celular        varchar(20)
+  direccion      varchar(200)
+  puntos_lealtad int [not null, default: 0]
+}
+
+// ─── PRODUCTOS ───────────────────────────────────────────────
+
+Table producto {
+  idproducto    int [pk, increment]
+  nombre        varchar(100) [not null]
+  descripcion   varchar(300)
+  idcategoria   int [not null]
+  imagen        varchar(255) [note: "Ruta en storage"]
+  es_de_almacen boolean [not null, default: false]
+}
+
+Table presentacion {
+  id_presentacion int [pk, increment]
+  idproducto      int [not null]
+  id_tipo         int [not null]
+  precio_venta    decimal(10,2) [not null]
+  disponible      boolean [not null, default: true]
+  id_area         int
+  imagen          varchar(255)
+}
+
+Table insumos {
+  id_insumo           int [pk, increment]
+  nombre              varchar(100) [not null]
+  id_unidad           int [not null]
+  stock_minimo        decimal(10,3) [not null, default: 0]
+  precio_costo_actual decimal(10,2) [not null, default: 0]
+}
+
+Table insumo_almacen {
+  id_insumo    int [not null]
+  id_almacen   int [not null]
+  stock_actual decimal(10,3) [not null, default: 0]
+
+  indexes {
+    (id_insumo, id_almacen) [pk]
+  }
+}
+
+Table receta {
+  id_presentacion    int [not null]
+  id_insumo          int [not null]
+  cantidad_requerida decimal(10,3) [not null]
+
+  indexes {
+    (id_presentacion, id_insumo) [pk]
+  }
+}
+
+Table producto_almacen {
+  idproducto int [not null]
+  id_almacen int [not null]
+  stock      decimal(10,3) [not null, default: 0]
+
+  indexes {
+    (idproducto, id_almacen) [pk]
+  }
+}
+
+// ─── MENÚ ────────────────────────────────────────────────────
+
+Table menu {
+  idmenu      int [pk, increment]
+  nombre_menu varchar(100) [not null]
+  fecha       date [not null]
+  activo      boolean [not null, default: true]
+}
+
+Table lista_menu {
+  idmenu          int [not null]
+  id_presentacion int [not null]
+  stock_diario    int [not null, default: 0]
+  precio_oferta   decimal(10,2)
+
+  indexes {
+    (idmenu, id_presentacion) [pk]
+  }
+}
+
+// ─── OPERACIONES ─────────────────────────────────────────────
+
+Table mesa {
+  idmesa      int [pk, increment]
+  descripcion varchar(100) [not null]
+  capacidad   int [not null, default: 4]
+  ubicacion   varchar(100)
+  estado_mesa varchar(20) [not null, default: "Libre", note: "Libre|Ocupada|Reservada|Fuera de servicio"]
+}
+
+Table turnocaja {
+  idturno              int [pk, increment]
+  idpersona_cajero     int [not null]
+  fecha_apertura       datetime [not null]
+  fecha_cierre         datetime
+  monto_base           decimal(10,2) [not null, default: 0]
+  monto_cierre_real    decimal(10,2)
+  monto_cierre_sistema decimal(10,2)
+  diferencia           decimal(10,2)
+  observaciones        varchar(500)
+  estado               varchar(20) [not null, default: "Abierto", note: "Abierto|Cerrado"]
+}
+
+Table ordenatencion {
+  idorden             int [pk, increment]
+  fecha_hora_apertura datetime [not null]
+  fecha_hora_cierre   datetime
+  estado              varchar(20) [not null, default: "Abierta", note: "Abierta|En proceso|Lista|Cerrada|Anulada"]
+  montototal          decimal(10,2) [not null, default: 0]
+  idpersona_usuario   int [note: "Mesero que atiende"]
+  idpersona_cliente   int [note: "Cliente opcional"]
+  idmesa              int
+  nro_comensales      int [not null, default: 1]
+  tipo_orden          varchar(20) [not null, default: "Mesa", note: "Mesa|Para llevar|Delivery"]
+}
+
+Table detalle_orden {
+  iddetalle               int [pk, increment]
+  idorden                 int [not null]
+  id_presentacion         int
+  idmenu                  int
+  cantidad                int [not null, default: 1]
+  precio_unitario_cobrado decimal(10,2) [not null]
+  subtotal                decimal(10,2) [not null]
+  estado_item             varchar(20) [not null, default: "Pendiente", note: "Pendiente|En preparacion|Listo|Entregado|Cancelado"]
+  observaciones           varchar(300)
+}
+
+// ─── COCINA ──────────────────────────────────────────────────
+
+Table comanda {
+  idcomanda      int [pk, increment]
+  idorden        int [not null]
+  area_cocina    int
+  hora_entrada   datetime [not null]
+  hora_listo     datetime
+  hora_entregado datetime
+  estado         varchar(20) [not null, default: "Pendiente", note: "Pendiente|En preparacion|Listo|Entregado|Cancelado"]
+  prioridad      varchar(10) [not null, default: "Normal", note: "Normal|Alta|Urgente"]
+  observaciones  varchar(500)
+}
+
+Table item_comanda {
+  iditemcomanda int [pk, increment]
+  idcomanda     int [not null]
+  iddetalle     int [not null]
+  cantidad      int [not null, default: 1]
+  estado        varchar(20) [not null, default: "Pendiente", note: "Pendiente|En preparacion|Listo|Cancelado"]
+  observaciones varchar(300)
+  hora_inicio   datetime
+  hora_listo    datetime
+}
+
+// ─── CAJA Y FACTURACIÓN ──────────────────────────────────────
+
+Table pago {
+  idpago          int [pk, increment]
+  idorden         int [not null]
+  monto_pagado    decimal(10,2) [not null]
+  metodo_pago     varchar(30) [not null, default: "Efectivo", note: "Efectivo|Tarjeta|QR|Transferencia"]
+  fecha_pago      datetime [not null]
+  nro_transaccion varchar(100)
+  idturno         int
+}
+
+Table factura {
+  idfactura            int [pk, increment]
+  idorden              int [not null]
+  idturno              int
+  nro_factura          varchar(20)
+  nro_autorizacion     varchar(50)
+  fecha_emision        datetime [not null]
+  fecha_limite_emision date
+  ci_nit_comprador     varchar(20) [not null, default: "0"]
+  razon_social         varchar(200) [not null, default: "S/N"]
+  monto_total          decimal(10,2) [not null]
+  descuento            decimal(10,2) [not null, default: 0]
+  monto_base_cf        decimal(10,2)
+  ice                  decimal(10,2)
+  iehd                 decimal(10,2)
+  ipj                  decimal(10,2)
+  estado               varchar(20) [not null, default: "Emitida", note: "Emitida|Anulada|Pendiente"]
+  motivo_anulacion     varchar(300)
+  idpersona_cajero     int
+}
+
+Table egreso_caja {
+  idegresocaja      int [pk, increment]
+  fecha_hora        datetime [not null]
+  monto             decimal(10,2) [not null]
+  concepto          varchar(300) [not null]
+  idpersona_usuario int
+  comprobante_nro   varchar(50)
+  idturno           int [not null]
+}
+
+// ─── AUDITORÍA ───────────────────────────────────────────────
+
+Table bitacora {
+  idbitacora        bigint [pk, increment]
+  idpersona_usuario int
+  fecha_hora        datetime [not null]
+  tabla_afectada    varchar(100) [not null]
+  accion            varchar(20) [not null, note: "INSERT|UPDATE|DELETE|LOGIN|LOGOUT|VIEW"]
+  descripcion_cambio text
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RELACIONES (Ref)
+// ═══════════════════════════════════════════════════════════
+
+// Usuarios y personas
+Ref: users.idpersona > persona.idpersona
+Ref: users.idperfil  > perfiles.idperfil
+
+// Producto y catálogos
+Ref: producto.idcategoria          > categoria.idcategoria
+Ref: presentacion.idproducto       > producto.idproducto
+Ref: presentacion.id_tipo          > tipo_presentacion.id_tipo
+Ref: presentacion.id_area          > area_cocina.id_area
+
+// Almacén
+Ref: insumos.id_unidad             > unidad_medida.id_unidad
+Ref: insumo_almacen.id_insumo      > insumos.id_insumo
+Ref: insumo_almacen.id_almacen     > almacen.id_almacen
+Ref: receta.id_presentacion        > presentacion.id_presentacion
+Ref: receta.id_insumo              > insumos.id_insumo
+Ref: producto_almacen.idproducto   > producto.idproducto
+Ref: producto_almacen.id_almacen   > almacen.id_almacen
+
+// Menú
+Ref: lista_menu.idmenu             > menu.idmenu
+Ref: lista_menu.id_presentacion    > presentacion.id_presentacion
+
+// Operaciones
+Ref: ordenatencion.idmesa              > mesa.idmesa
+Ref: ordenatencion.idpersona_usuario   > persona.idpersona
+Ref: ordenatencion.idpersona_cliente   > persona.idpersona
+Ref: detalle_orden.idorden             > ordenatencion.idorden
+Ref: detalle_orden.id_presentacion     > presentacion.id_presentacion
+Ref: detalle_orden.idmenu              > menu.idmenu
+
+// Cocina
+Ref: comanda.idorden              > ordenatencion.idorden
+Ref: comanda.area_cocina          > area_cocina.id_area
+Ref: item_comanda.idcomanda       > comanda.idcomanda
+Ref: item_comanda.iddetalle       > detalle_orden.iddetalle
+
+// Caja
+Ref: turnocaja.idpersona_cajero   > persona.idpersona
+Ref: pago.idorden                 > ordenatencion.idorden
+Ref: pago.idturno                 > turnocaja.idturno
+Ref: factura.idorden              > ordenatencion.idorden
+Ref: factura.idturno              > turnocaja.idturno
+Ref: factura.idpersona_cajero     > persona.idpersona
+Ref: egreso_caja.idturno          > turnocaja.idturno
+Ref: egreso_caja.idpersona_usuario > persona.idpersona
+
+// Auditoría
+Ref: bitacora.idpersona_usuario   > persona.idpersona

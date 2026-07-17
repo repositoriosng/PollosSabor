@@ -26,7 +26,7 @@ class ProductoController extends Controller
     public function index()
     {
         $this->checkAdmin();
-        $productos         = Producto::with(['categoria', 'presentaciones.tipoPresentacion', 'presentaciones.areaCocina'])->get();
+        $productos         = Producto::with(['categoria', 'subcategoria', 'presentaciones.tipoPresentacion', 'presentaciones.areaCocina'])->get();
         $categorias        = Categoria::orderBy('descripcion')->get();
         $tiposPresentacion = TipoPresentacion::orderBy('nombre')->get();
         $areasCocina       = AreaCocina::orderBy('nombre')->get();
@@ -50,6 +50,7 @@ class ProductoController extends Controller
     $request->validate([
         'nombre'       => 'required|string|max:100',
         'idcategoria'  => 'required|exists:categoria,idcategoria',
+        'idsubcategoria'=> 'nullable|exists:subcategoria,idsubcategoria',
         'descripcion'  => 'nullable|string',
         'id_tipo'      => 'required|exists:tipo_presentacion,id_tipo',
         'precio_venta' => 'required|numeric|min:0',
@@ -77,6 +78,7 @@ class ProductoController extends Controller
             'nombre'      => $request->nombre,
             'descripcion' => $request->descripcion,
             'idcategoria' => $request->idcategoria,
+            'idsubcategoria' => $request->idsubcategoria,
         ]);
 
         $presentacion = Presentacion::create([
@@ -114,6 +116,7 @@ class ProductoController extends Controller
         $request->validate([
             'nombre'      => 'required|string|max:100',
             'idcategoria' => 'required|exists:categoria,idcategoria',
+            'idsubcategoria'=> 'nullable|exists:subcategoria,idsubcategoria',
             'descripcion' => 'nullable|string',
         ]);
 
@@ -122,6 +125,7 @@ class ProductoController extends Controller
             'nombre'      => $request->nombre,
             'descripcion' => $request->descripcion,
             'idcategoria' => $request->idcategoria,
+            'idsubcategoria' => $request->idsubcategoria,
         ]);
 
         return redirect()->route('inventario')->with('success', 'Producto actualizado correctamente.');

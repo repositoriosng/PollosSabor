@@ -23,10 +23,10 @@ class ComandaController extends Controller
                 c.idcomanda,
                 c.area_cocina,
                 c.hora_entrada,
-                c.estado AS estado_comanda,
                 c.prioridad,
                 c.observaciones AS nota_comanda,
                 oa.idorden,
+                oa.correlativo_turno,
                 oa.idmesa,
                 oa.tipo_orden,
                 ic.iditemcomanda,
@@ -43,41 +43,80 @@ class ComandaController extends Controller
             JOIN presentacion pt ON pt.id_presentacion = dt.id_presentacion
             JOIN tipo_presentacion tp ON tp.id_tipo = pt.id_tipo
             JOIN producto pr ON pr.idproducto = pt.idproducto
-            WHERE c.estado IN ('Pendiente', 'EnPreparacion')
+            WHERE oa.idorden IN (
+                SELECT DISTINCT c_sub.idorden 
+                FROM comanda c_sub 
+                JOIN item_comanda ic_sub ON ic_sub.idcomanda = c_sub.idcomanda
+                WHERE ic_sub.estado IN ('Pendiente', 'EnPreparacion', 'Listo')
+            )
               AND ic.estado <> 'Cancelado'
               AND {$condicionFecha}
-            ORDER BY c.prioridad DESC, c.hora_entrada, c.idcomanda",
+            ORDER BY oa.idorden, c.prioridad DESC, c.hora_entrada",
             [$paramFecha]
         );
 
-        $comandas = [];
+        $ordenes = [];
         foreach ($rows as $row) {
-            $comandaId = $row->idcomanda;
-            if (!isset($comandas[$comandaId])) {
-                $comandas[$comandaId] = [
-                    'idcomanda' => $row->idcomanda,
-                    'area_cocina' => $row->area_cocina,
-                    'hora_entrada' => $row->hora_entrada,
-                    'estado_comanda' => $row->estado_comanda,
-                    'prioridad' => $row->prioridad,
-                    'nota_comanda' => $row->nota_comanda,
+            $ordenId = $row->idorden;
+            if (!isset($ordenes[$ordenId])) {
+                $ordenes[$ordenId] = [
                     'idorden' => $row->idorden,
+                    'correlativo_turno' => $row->correlativo_turno,
                     'idmesa' => $row->idmesa,
                     'tipo_orden' => $row->tipo_orden,
+                    'hora_entrada' => $row->hora_entrada,
+                    'prioridad' => $row->prioridad,
+                    'notas' => [],
                     'items' => [],
+                    'estado_global' => 'Pendiente' // Se calcula luego
                 ];
             }
-            $comandas[$comandaId]['items'][] = [
+            
+            if ($row->nota_comanda && !in_array($row->nota_comanda, $ordenes[$ordenId]['notas'])) {
+                $ordenes[$ordenId]['notas'][] = $row->nota_comanda;
+            }
+
+            $ordenes[$ordenId]['items'][] = [
                 'iditemcomanda' => $row->iditemcomanda,
+                'area_cocina' => $row->area_cocina,
                 'producto' => $row->producto,
                 'presentacion' => $row->presentacion,
                 'cantidad' => $row->cantidad,
                 'estado_item' => $row->estado_item,
                 'nota_item' => $row->nota_item,
             ];
+            
+            // Mantener la hora más antigua como hora de entrada de la orden
+            if (strtotime($row->hora_entrada) < strtotime($ordenes[$ordenId]['hora_entrada'])) {
+                $ordenes[$ordenId]['hora_entrada'] = $row->hora_entrada;
+            }
         }
 
-        return view('cocina.index', ['comandas' => $comandas]);
+        // Calcular estado global de la orden
+        foreach ($ordenes as $id => &$orden) {
+            $todosListos = true;
+            $algunoEnPrep = false;
+
+            foreach ($orden['items'] as $item) {
+                if ($item['estado_item'] === 'EnPreparacion') {
+                    $algunoEnPrep = true;
+                }
+                if ($item['estado_item'] !== 'Listo' && $item['estado_item'] !== 'Entregado') {
+                    $todosListos = false;
+                }
+            }
+
+            if ($todosListos) {
+                $orden['estado_global'] = 'Listo';
+            } elseif ($algunoEnPrep) {
+                $orden['estado_global'] = 'EnPreparacion';
+            } else {
+                $orden['estado_global'] = 'Pendiente';
+            }
+        }
+        unset($orden); // Romper referencia
+
+        return view('cocina.index', ['ordenes' => $ordenes]);
     }
 
     public function updateItemStatus(Request $request, $id)
@@ -101,9 +140,18 @@ class ComandaController extends Controller
 
             $items = DB::table('item_comanda')->where('idcomanda', $item->idcomanda)->get();
             $comandaEstado = 'Pendiente';
-            if ($items->every(fn($row) => $row->estado === 'Listo' || $row->estado === 'Cancelado')) {
-                $comandaEstado = 'Listo';
-            } elseif ($items->contains(fn($row) => $row->estado === 'EnPreparacion' || $row->estado === 'Listo')) {
+            
+            // Si todos los items están en estado terminal
+            if ($items->every(fn($row) => in_array($row->estado, ['Listo', 'Entregado', 'Cancelado']))) {
+                // Si al menos uno es Listo, sigue en Listo, si no, si hay Entregado será Entregado
+                if ($items->contains('estado', 'Listo')) {
+                    $comandaEstado = 'Listo';
+                } elseif ($items->contains('estado', 'Entregado')) {
+                    $comandaEstado = 'Entregado';
+                } else {
+                    $comandaEstado = 'Cancelado';
+                }
+            } elseif ($items->contains(fn($row) => in_array($row->estado, ['EnPreparacion', 'Listo', 'Entregado']))) {
                 $comandaEstado = 'EnPreparacion';
             }
 
@@ -114,6 +162,45 @@ class ComandaController extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
             return back()->with('error', 'No se pudo actualizar el estado: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Marca todos los ítems de una orden como "Entregado".
+     * Esto permite que el card desaparezca del panel de cocina.
+     */
+    public function confirmarEntregado($idorden)
+    {
+        DB::beginTransaction();
+        try {
+            // Obtener el número de pedido del turno para el mensaje
+            $orden = DB::table('ordenatencion')->where('idorden', $idorden)->first();
+            $nroPedido = $orden->correlativo_turno ?? $idorden;
+
+            // Obtener todas las comandas de esta orden
+            $comandaIds = DB::table('comanda')
+                ->where('idorden', $idorden)
+                ->pluck('idcomanda');
+
+            // Marcar todos los ítems activos como Entregado
+            DB::table('item_comanda')
+                ->whereIn('idcomanda', $comandaIds)
+                ->whereNotIn('estado', ['Cancelado'])
+                ->update([
+                    'estado'     => 'Entregado',
+                    'hora_listo' => now(),
+                ]);
+
+            // Marcar todas las comandas como Entregado
+            DB::table('comanda')
+                ->whereIn('idcomanda', $comandaIds)
+                ->update(['estado' => 'Entregado']);
+
+            DB::commit();
+            return back()->with('success', "Pedido #{$nroPedido} marcado como entregado. ¡Buen trabajo!");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->with('error', 'No se pudo confirmar la entrega: ' . $e->getMessage());
         }
     }
 }

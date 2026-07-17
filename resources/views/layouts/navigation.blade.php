@@ -9,7 +9,7 @@
 
     {{-- INVENTARIO --}}
     @if(auth()->user()->tienePermiso('inventario') || auth()->user()->tienePermiso('almacen') || auth()->user()->rol == 'Admin')
-    <div class="pt-5 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Inventario</div>
+    <div class="pt-5 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest"></div>
     @endif
 
     @if(auth()->user()->tienePermiso('inventario'))
@@ -19,23 +19,19 @@
         </svg>
         <span class="font-medium text-sm">Catálogo de Productos</span>
     </a>
-
-    <a href="{{ route('insumos.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 {{ request()->routeIs('insumos.*') ? 'bg-orange-600 text-white shadow-md' : 'hover:bg-slate-800 text-slate-300' }}">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
-        </svg>
-        <span class="font-medium text-sm">Catálogo de Insumos</span>
-    </a>
     @endif
 
-    @if(auth()->user()->tienePermiso('almacen'))
-    <a href="{{ route('almacen.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 {{ request()->routeIs('almacen.*') ? 'bg-orange-600 text-white shadow-md' : 'hover:bg-slate-800 text-slate-300' }}">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
-        </svg>
-        <span class="font-medium text-sm">Almacén y Stocks</span>
-    </a>
-    @endif
+    {{-- Catálogo de Insumos — oculto hasta escalar módulo de recetas --}}
+    {{-- @if(auth()->user()->tienePermiso('inventario'))
+    <a href="{{ route('insumos.index') }}" ...>Catálogo de Insumos</a>
+    @endif --}}
+
+
+    {{-- Almacén y Stocks — oculto hasta escalar módulo de almacén --}}
+    {{-- @if(auth()->user()->tienePermiso('almacen'))
+    <a href="{{ route('almacen.index') }}" ...>Almacén y Stocks</a>
+    @endif --}}
+
 
     {{-- ADMINISTRACIÓN --}}
     @if(auth()->user()->tienePermiso('usuarios') || auth()->user()->tienePermiso('reportes') || auth()->user()->tienePermiso('setup') || auth()->user()->tienePermiso('menu') || auth()->user()->rol == 'Admin')
@@ -59,7 +55,7 @@
     @endif
 
     @if(auth()->user()->tienePermiso('reportes'))
-    <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 hover:bg-slate-800 text-slate-300">
+    <a href="{{ route('reportes.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 {{ request()->routeIs('reportes.*') ? 'bg-orange-600 text-white shadow-md' : 'hover:bg-slate-800 text-slate-300' }}">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>

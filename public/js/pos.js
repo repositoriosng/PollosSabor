@@ -302,14 +302,9 @@ function confirmCheckout() {
     const nombre = document.getElementById('chk-nombre').value.trim();
     const metodo = document.querySelector('input[name="metodo_pago_sel"]:checked')?.value;
 
-    if (!ci) {
-        alert('Ingresa el CI o NIT del cliente. Para venta sin nombre, usa "Consumidor Final".');
-        return;
-    }
-    if (!nombre) {
-        alert('Ingresa la Razón Social o nombre del cliente.');
-        return;
-    }
+    // Documento y nombre son opcionales
+    if (!ci) document.getElementById('chk-ci').value = '0';
+    if (!nombre) document.getElementById('chk-nombre').value = 'S/N';
 
     if (metodo === 'Efectivo') {
         const entregado = parseFloat(document.getElementById('chk-monto-recibido').value) || 0;
@@ -323,8 +318,8 @@ function confirmCheckout() {
         document.getElementById('hidden-monto_recibido').value  = cartTotalValue;
     }
 
-    document.getElementById('hidden-ci_nit').value       = ci;
-    document.getElementById('hidden-razon_social').value = nombre;
+    document.getElementById('hidden-ci_nit').value       = document.getElementById('chk-ci').value || '0';
+    document.getElementById('hidden-razon_social').value = document.getElementById('chk-nombre').value || 'S/N';
     document.getElementById('hidden-metodo_pago').value  = metodo;
 
     // Sincronizar meta-campos de la orden

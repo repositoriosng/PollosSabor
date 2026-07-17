@@ -1,0 +1,397 @@
+6.  ESTIMACIÓN DE RECURSOS
+6.1.   Métricas
+Las métricas a usar para la estimación de recursos se basarán en dos enfoques diferentes para tener una visión más certera del tamaño y complejidad del sistema: las métricas basadas en el tamaño y las métricas basadas en la función.
+Debido al mercado laboral actual, a la arquitectura y tipo de aplicación (además de las restricciones definidas), las métricas deben estar en el dominio de las tecnologías utilizadas en el proyecto: PHP 8.2, Laravel 12, Blade, JavaScript, Tailwind CSS y MySQL como motor de base de datos.
+6.1.1.   Orientadas al tamaño (MOT1)
+Como este tipo de métricas se basan en datos históricos, se utilizarán los siguientes productos de software como base de estimación. Los tres proyectos seleccionados son sistemas web de gestión para restaurantes o puntos de venta (POS) de código abierto, comparables al presente proyecto en tecnología y dominio funcional.
+Se seleccionaron los Proyectos 1, 2 y 3 porque comparten el mismo stack tecnológico (PHP/Laravel + MySQL), abordan el mismo dominio (gestión de restaurantes / POS), están disponibles públicamente en GitHub y tienen un tamaño comparable al sistema bajo desarrollo, lo que los convierte en referencias históricas válidas para la estimación por métricas orientadas al tamaño.
+Producto
+Descripción
+KLDC
+Quick-POS
+Sistema POS para restaurante. Desarrollado con Laravel 10.x, TailwindCSS y Alpine.js. Gestiona menús, mesas y órdenes en tiempo real. Base de datos PostgreSQL. Repositorio: bagaspra16/quick-pos (GitHub).
+8.2
+Kasirku
+Sistema moderno para restaurantes y cafeterías. Desarrollado con Laravel 12.x, React e Inertia.js. Gestión de mesas, impresoras ESC/POS y pasarelas de pago. Base de datos SQLite. Repositorio: rezadrian01/Kasirku (GitHub).
+12.5
+LaravelRestaurant
+Sistema de gestión de menús, categorías y pedidos. Desarrollado con Laravel 11.x, MySQL y AdminLTE 3. Arquitectura MVC clásica. Repositorio: chrysanthusobinna/laravel-restaurant (GitHub).
+6.8
+Tabla 3: Aplicaciones open-source a comparar
+Dados los datos anteriores, y usando la ecuación del software para calcular el tamaño esperado de la aplicación, tenemos:
+VE = (Voptimista + 4 * Vprobable + Vpesimista) / 6
+VE = (6.8 + 4 × 8.2 + 12.5) / 6 = 8.68KLDC
+El valor esperado de tamaño del sistema, calculado a partir de los tres proyectos de referencia (que sí incluyen inventario y otras funcionalidades no contempladas en el alcance actual), es de aproximadamente 8.48 KLDC (miles de líneas de código). 
+Nota: El cálculo del precio del producto se hizo en base al precio por KLDC (Spolsky, 2007). Los valores de KLDC de los proyectos de referencia fueron estimados usando la herramienta cloc sobre sus repositorios públicos en GitHub.
+────────────────────────────────
+1MOT Métricas orientadas al tamaño
+Proyecto
+KLDC
+Esfuerzo(p/m)
+Costo($us)
+Tiempo(meses)
+Errores
+Defectos
+Quick-POS
+8.2
+2
+800
+3
+12
+5
+Kasirku
+12.5
+4
+1.400
+5
+20
+9
+Laravel Restaurant
+6.8
+2
+600
+2
+8
+3
+Valor esperado
+8.68
+2.33
+866.67
+3.17
+12.67
+5.33
+Tabla 4: MOT histórico
+Con Quick-POS como valor "probable"), la fórmula PERT queda consistente para las tres columnas. Recalculando cada columna de la Tabla 4 con el mismo criterio (Laravel Restaurant = optimista, Quick-POS = probable, Kasirku = pesimista):
+Esfuerzo (p/m):PERT = (2 + 4×2 + 4) / 6 = 14/6 = 2.33
+Costo ($us):PERT = (600 + 4×800 + 1400) / 6 = 5200/6 = 866.67
+Tiempo (meses):PERT = (2 + 4×3 + 5) / 6 = 19/6 = 3.17
+Errores:PERT = (8 + 4×12 + 20) / 6 = 76/6 = 12.67
+Defectos:PERT = (3 + 4×5 + 9) / 6 = 32/6 = 5.33
+Con base en los datos históricos de los proyectos de referencia, el valor esperado calculado para un sistema comparable de alcance completo es de 8.68 KLDC. el Sistema de Gestión de Restaurante tiene un tamaño estimado de 8.68 KLDC, requiriendo aproximadamente 2.33 personas/mes de esfuerzo, un costo de desarrollo estimado de $us 866.67 y un tiempo de desarrollo de 3.17 meses bajo condiciones normales de trabajo.
+6.1.2.   Orientadas a la función (MOF2)
+Son medidas indirectas del software y del proceso por el cual se desarrolla. En lugar de calcular las LDC, las métricas orientadas a la función se centran en la funcionalidad o utilidad del programa.
+Las métricas orientadas a la función fueron en principio propuestas por Albrecht, quien sugirió un acercamiento a la medida de la productividad denominado método del punto de función. Los puntos de función que se obtienen utilizando una función empírica basada en medidas cuantitativas del dominio de información del software y valoraciones subjetivas de la complejidad del software.
+En base a las métricas anteriores, podemos aplicar las métricas orientadas a funciones para la aplicación a desarrollar usando la fórmula del software para calcular el valor probable.
+HU
+Nombre de la Historia de Usuario
+Entrada
+Salida
+Consultas
+Archivos Internos
+Archivos Externos
+HU-001
+Gestionar Configuración del Sistema
+1
+0
+0
+1
+0
+HU-002
+Gestionar Usuarios
+1
+0
+1
+1
+0
+HU-003
+Gestionar Perfiles/Roles
+1
+0
+1
+1
+0
+HU-004
+Autenticación (Login/Logout)
+1
+0
+1
+0
+0
+HU-005
+Gestionar Categorías
+1
+0
+1
+1
+0
+HU-006
+Gestionar Subcategorías
+1
+0
+1
+1
+0
+HU-007
+Gestionar Áreas de Cocina
+1
+0
+1
+1
+0
+HU-008
+Gestionar Tipos de Presentación
+1
+0
+1
+1
+0
+HU-009
+Gestionar Productos
+1
+0
+1
+1
+0
+HU-010
+Gestionar Mesas
+1
+0
+1
+1
+0
+HU-011
+Gestionar Clientes
+1
+0
+1
+1
+0
+HU-012
+Gestionar Menú del Día
+1
+0
+1
+1
+0
+HU-013
+Tomar Pedido (Punto de Venta)
+1
+1
+1
+2
+0
+HU-014
+Visualizar Comandas en Cocina
+0
+0
+1
+0
+0
+HU-015
+Cambiar Estado de Comanda
+1
+0
+0
+0
+0
+HU-016
+Apertura y Cierre de Caja
+1
+1
+0
+1
+0
+HU-017
+Gestionar Turnos y Correlativos
+1
+0
+1
+1
+0
+HU-018
+Visualizar Dashboard Principal
+0
+1
+1
+0
+0
+HU-019
+Generar Reportes de Ventas
+0
+2
+1
+0
+0
+TOTALES
+16
+5
+16
+14
+0
+Parámetros
+Cuenta
+Factores de peso
+Total
+Simple
+Medio
+Complejo
+entradas
+16
+3
+4
+5
+64
+salidas
+5
+4
+5
+7
+25
+peticiones
+16
+3
+4
+6
+64
+archivos
+14
+7
+10
+15
+140
+Interfaces externas
+0
+5
+7
+10
+0
+Cuenta total
+PFSA
+293
+Tabla 8: MOF aplicadas a la aplicación a desarrollar
+Cálculo de puntos función para la aplicación:
+N
+Factor de Complejidad
+Valor (0..5)
+Justificación
+1
+Comunicación de Datos
+3
+Es un sistema web (cliente-servidor).
+2
+Proceso Distribuido
+1
+Procesamiento centralizado en un solo servidor/host.
+3
+Rendimiento
+4
+Crítico para el Punto de Venta (POS) en horas pico.
+4
+Configuración Operacional compartida
+2
+Se ejecuta en un servidor web estándar.
+5
+Ratio de Transacciones
+4
+Alta frecuencia de pedidos en horarios de almuerzo/cena.
+6
+Entrada de Datos EN-LÍNEA
+5
+Todo el sistema (pedidos, reportes) funciona vía web en línea.
+7
+Eficiencia con el Usuario Final
+4
+Interfaz de Caja y Cocina optimizadas para velocidad.
+8
+Actualizaciones EN-LÍNEA
+3
+Actualización inmediata de stock y comandas.
+9
+Complejidad del Proceso Interno
+1
+Matemática simple (sumas, multiplicaciones, impuestos).
+10
+Reusabilidad del Código
+2
+Uso del estándar MVC de Laravel.
+11
+Contempla la Conversión e Instalación
+1
+Instalación típica de entorno web (Composer/PHP).
+12
+Facilidad de Operación (back up, etc.)
+1
+Copias de seguridad estándar de BD.
+13
+Instalaciones Múltiples
+0
+Diseñado actualmente para un solo restaurante.
+14
+Facilidad de Cambios
+1
+Arquitectura ágil, pero sin motor de reglas complejo.
+Factor de Complejidad Total (FCT)
+32
+PFA= PFSA × (0.65 + 0.01 × FC) = 293 × (0.65 + 0.01 × 32) = 284.21
+Puntos de Función Ajustados (PFA), utilizando un valor de FC = 32 como factor de ajuste de complejidad resultante de la evaluación de las 14 características generales del sistema (Pressman, 2010).
+2MOF Métricas orientadas a la función
+3Factores obtenidos de Pressman, 2001
+6.2.   Estimaciones
+A partir de las métricas anteriores hemos deducido los siguientes datos:
+Tamaño esperado en KLDC:
+Método
+KLDC
+Tamaño esperado
+Mínimo
+Máximo
+Esperado
+MOT
+8.68 KLDC
+6.8
+12.5
+8.68
+MOF
+284.21 FP
+250 FP
+320 FP
+284.21 FP
+Tabla 9: Estimaciones por KLDC
+6.2.1.   Modelos empíricos
+Esfuerzo calculado en base a MOT:
+E = 5,2 * KLDC^0,91 = 5,2 * 8.68^0,91 = 37.16 Personas-Mes
+Esfuerzo calculado en base a MOF:
+E = -13,39 + 0,0545 * PF = -13,39 + 0,0545 * 284.21 = 2.10 Personas-Mes
+6.2.2.   Modelo COCOMO
+A continuación se aplicará el modelo de estimación COCOMO (Pressman, 2001). El sistema de gestión de restaurante se clasifica como un proyecto de tipo Orgánico, dado que es desarrollado por un equipo pequeño con experiencia en el dominio del problema, requisitos flexibles y arquitectura bien comprendida.
+Proyecto de software
+aB
+bB
+cB
+dB
+Orgánico
+2,4
+1,05
+2,5
+0,38
+Semi-acoplado
+3,0
+1,12
+2,5
+0,35
+Empotrado
+3,6
+1,20
+2,5
+0,32
+Tabla 10: COCOMO básico
+Esfuerzo:           E = ab * KLDC(bb) = 2.4 * 8.68(1.05) = 23.22 persona/mes
+Duracion:            D = cb * E(db) = 2.5 * 23.22(0.38) = 8.02 meses
+6.2.3.   Análisis de las estimaciones
+Una vez estimados los valores probables del proyecto: tamaño, esfuerzo necesario y duración, y además de los datos empíricos, se debe sacar una conclusión usando el criterio personal y la experiencia. A continuación se presenta un resumen comparativo de los resultados obtenidos mediante los distintos modelos:
+Modelo
+Esfuerzo (p/m)
+Observacion
+Walston-Felix (MOT)
+37.16
+Sobreestima en proyectos pequenos. Valor de referencia alto.
+Albrecht-Gaffney (MOF)
+2.10
+Subestima al no considerar complejidad arquitectural. Valor referencia bajo.
+COCOMO Organico
+23.22
+Modelo balanceado y ampliamente validado. Valor adoptado.
+En base a los modelos anteriores, y dado que el modelo COCOMO ofrece el balance más adecuado entre los valores extremos de Walston-Felix y Albrecht-Gaffney, se adoptan los valores COCOMO como estimaciones resultantes del proyecto. Se toman los valores más representativos considerando las condiciones reales del equipo de desarrollo.
+Estimaciones resultantes
+Duración = 8.02 meses
+Esfuerzo ≈ 23.22 p/m
+Numero de personas = E / D = 23.22 / 8.02 = 2.89 ≈ 3 personas

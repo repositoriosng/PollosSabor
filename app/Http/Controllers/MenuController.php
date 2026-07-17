@@ -91,8 +91,8 @@ class MenuController extends Controller
             'nro_comensales' => 'nullable|integer|min:1',
             'idmesa' => 'nullable|integer|min:1|exists:mesa,idmesa',
             'items' => 'required|array',
-            'ci_nit' => 'required|string|max:50',
-            'razon_social' => 'required|string|max:255',
+            'ci_nit' => 'nullable|string|max:50',
+            'razon_social' => 'nullable|string|max:255',
             'metodo_pago' => 'required|string|in:Efectivo,QR,Tarjeta',
             'monto_recibido' => 'nullable|numeric|min:0',
             'nro_transaccion' => 'nullable|string|max:100',
@@ -137,30 +137,36 @@ class MenuController extends Controller
 
         DB::beginTransaction();
         try {
-            // 1. Gestión del Cliente
-            $ciNit = $request->input('ci_nit');
-            $razonSocial = $request->input('razon_social');
+            // 1. Gestión del Cliente (Opcional)
+            $ciNit = $request->input('ci_nit', '0');
+            $razonSocial = $request->input('razon_social', 'S/N');
             $cliente = \App\Models\Cliente::where('ci_nit', $ciNit)->first();
             $idcliente = null;
 
-            if ($cliente) {
-                $idcliente = $cliente->idpersona;
-            } else {
-                // Crear Persona y Cliente
-                $idpersona = DB::table('persona')->insertGetId([
-                    'nombre' => $razonSocial,
-                ], 'idpersona');
+            if ($ciNit !== '0' && $ciNit !== '') {
+                if ($cliente) {
+                    $idcliente = $cliente->idpersona;
+                } else {
+                    // Crear Persona y Cliente
+                    $idpersona = DB::table('persona')->insertGetId([
+                        'nombre' => $razonSocial,
+                    ], 'idpersona');
 
-                DB::table('cliente')->insert([
-                    'idpersona' => $idpersona,
-                    'ci_nit' => $ciNit,
-                    'puntos_lealtad' => 0,
-                ]);
-                $idcliente = $idpersona;
+                    DB::table('cliente')->insert([
+                        'idpersona' => $idpersona,
+                        'ci_nit' => $ciNit,
+                        'puntos_lealtad' => 0,
+                    ]);
+                    $idcliente = $idpersona;
+                }
             }
+
+            // Calcular correlativo de turno
+            $nroPedidoTurno = DB::table('pago')->where('idturno', $turnoActivo->idturno)->count() + 1;
 
             // 2. Crear Orden de Atención (Directo a Cobrado porque pagan antes de comer)
             $idorden = DB::table('ordenatencion')->insertGetId([
+                'correlativo_turno' => $nroPedidoTurno,
                 'fecha_hora_apertura' => now(),
                 'fecha_hora_cierre' => now(),
                 'estado' => 'Cobrado',
@@ -183,30 +189,7 @@ class MenuController extends Controller
                 'idturno' => $turnoActivo->idturno,
             ]);
 
-            // 4. Crear Factura (Prueba)
-            // Obtener último nro de factura
-            $ultimaFactura = DB::table('factura')->orderByDesc('nro_factura')->first();
-            $nroFactura = $ultimaFactura ? $ultimaFactura->nro_factura + 1 : 1;
-
-            DB::table('factura')->insert([
-                'idorden' => $idorden,
-                'idturno' => $turnoActivo->idturno,
-                'nro_factura' => $nroFactura,
-                'nro_autorizacion' => 'PRUEBA-' . time(),
-                'fecha_emision' => now(),
-                'fecha_limite_emision' => now()->addDays(30),
-                'ci_nit_comprador' => $ciNit,
-                'razon_social' => $razonSocial,
-                'monto_total' => $total,
-                'descuento' => 0,
-                'monto_base_cf' => $total,
-                'ice' => 0,
-                'iehd' => 0,
-                'ipj' => 0,
-                'estado' => 'Emitida',
-                'idpersona_cajero' => auth()->user()->idpersona ?? null,
-            ]);
-
+            // 4. (Omitido) Facturación desactivada por defecto
             // 5. Detalles y Comandas
             $presentaciones = Presentacion::with(['areaCocina', 'producto'])
                 ->whereIn('id_presentacion', array_column($items, 'presentacion_id'))
@@ -278,11 +261,6 @@ class MenuController extends Controller
                 ->where('idorden', $idorden)
                 ->update(['montototal' => $totalReal]);
 
-            // Actualizar también la factura
-            DB::table('factura')
-                ->where('idorden', $idorden)
-                ->update(['monto_total' => $totalReal, 'monto_base_cf' => $totalReal]);
-
             // Usar $totalReal para el resto del proceso
             $total = $totalReal;
 
@@ -337,24 +315,34 @@ class MenuController extends Controller
 
     /**
      * Guarda el stock del día para cada ítem del menú activo.
+     * También guarda nro_pollos si viene del panel de pollos del día.
      * Recibe stocks[id_presentacion] = cantidad y precio_oferta[id_presentacion] = precio
      */
     public function storeStock(Request $request)
     {
         $request->validate([
             'idmenu'          => 'required|integer|exists:menu,idmenu',
-            'stocks'          => 'required|array',
+            'stocks'          => 'sometimes|array',
             'stocks.*'        => 'integer|min:0',
             'precio_oferta'   => 'sometimes|array',
             'precio_oferta.*' => 'nullable|numeric|min:0',
+            'nro_pollos'      => 'sometimes|integer|min:0',
         ]);
 
-        $idmenu  = $request->input('idmenu');
-        $stocks  = $request->input('stocks', []);
-        $ofertas = $request->input('precio_oferta', []);
+        $idmenu    = $request->input('idmenu');
+        $stocks    = $request->input('stocks', []);
+        $ofertas   = $request->input('precio_oferta', []);
+        $nroPollos = $request->input('nro_pollos');
 
         DB::beginTransaction();
         try {
+            // Guardar nro_pollos si viene del panel de pollos
+            if ($nroPollos !== null) {
+                DB::table('menu')
+                    ->where('idmenu', $idmenu)
+                    ->update(['nro_pollos' => (int) $nroPollos]);
+            }
+
             foreach ($stocks as $idPresentacion => $cantidad) {
                 $update = ['stock_diario' => (int) $cantidad];
                 if (array_key_exists($idPresentacion, $ofertas)) {
@@ -373,6 +361,7 @@ class MenuController extends Controller
             return back()->with('error', 'Error al guardar stock: ' . $e->getMessage());
         }
     }
+
 
     public function storeMenu(Request $request)
     {
@@ -433,7 +422,7 @@ class MenuController extends Controller
             ->where('detalle_orden.idorden', $id)
             ->get();
 
-        // Datos de factura y pago
+        // Datos de factura y pago (factura puede ser null)
         $factura = DB::table('factura')->where('idorden', $id)->first();
         $pago    = DB::table('pago')->where('idorden', $id)->first();
 
@@ -443,7 +432,19 @@ class MenuController extends Controller
             $cambio = $pago->monto_pagado - $orden->montototal;
         }
 
-        return view('menu.recibo', compact('orden', 'detalles', 'factura', 'pago', 'cambio'));
+        // Recuperar nombre del cliente si está asociado
+        $clienteNombre = 'S/N';
+        $clienteNIT = '0';
+        if ($orden->idpersona_cliente) {
+            $persona = DB::table('persona')->where('idpersona', $orden->idpersona_cliente)->first();
+            if ($persona) {
+                $clienteNombre = $persona->nombre;
+                $clienteDoc = DB::table('cliente')->where('idpersona', $persona->idpersona)->first();
+                $clienteNIT = $clienteDoc ? $clienteDoc->ci_nit : '0';
+            }
+        }
+
+        return view('menu.recibo', compact('orden', 'detalles', 'factura', 'pago', 'cambio', 'clienteNombre', 'clienteNIT'));
     }
 
     public function liberarMesa($id)

@@ -9,11 +9,15 @@ class Producto extends Model
     protected $table = 'producto';
     protected $primaryKey = 'idproducto';
     public $timestamps = false;
-    protected $fillable = ['nombre', 'descripcion', 'idcategoria', 'imagen', 'es_de_almacen'];
+    protected $fillable = ['nombre', 'descripcion', 'idcategoria', 'idsubcategoria', 'imagen', 'es_de_almacen'];
 
     // Relación inversa: Un producto pertenece a una categoría
     public function categoria() {
         return $this->belongsTo(Categoria::class, 'idcategoria', 'idcategoria');
+    }
+
+    public function subcategoria() {
+        return $this->belongsTo(Subcategoria::class, 'idsubcategoria', 'idsubcategoria');
     }
 
     // Relación: Un producto tiene muchas presentaciones (1/4 pollo, 1/2 pollo, etc.)

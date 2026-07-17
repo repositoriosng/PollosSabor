@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        {{ __('Almacén e Inventario de Insumos') }}
+        {{ __('Almacén de Insumos') }}
     </x-slot>
 
     {{-- ALERTAS --}}

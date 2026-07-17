@@ -88,18 +88,17 @@
                                 $pres     = $item->presentacion;
                                 $producto = $pres->producto;
                                 $precio   = $item->precio_oferta ?: $pres->precio_venta;
+                                $stockMostrado = $producto->es_de_almacen 
+                                    ? ($producto->almacen->stock ?? 0) 
+                                    : $item->stock_diario;
+                                $agotado = $stockMostrado <= 0;
                             @endphp
 
-                            <div class="prod-card"
+                            <div class="prod-card {{ $agotado ? 'prod-card--agotado' : '' }}"
                                  data-name="{{ strtolower($producto->nombre) }}"
                                  data-pres-id="{{ $pres->id_presentacion }}"
-                                 onclick="addToCart(
-                                     {{ $pres->id_presentacion }},
-                                     '{{ addslashes($producto->nombre) }}',
-                                     '{{ addslashes($pres->tipoPresentacion->nombre ?? 'Normal') }}',
-                                     {{ $precio }},
-                                     {{ $menu->idmenu }}
-                                 )">
+                                 data-stock="{{ $stockMostrado }}"
+                                 onclick="{{ $agotado ? '' : "addToCart(\n                                     {$pres->id_presentacion},\n                                     '" . addslashes($producto->nombre) . "',\n                                     '" . addslashes($pres->tipoPresentacion->nombre ?? 'Normal') . "',\n                                     {$precio},\n                                     {$menu->idmenu}\n                                 )" }}">
 
                                 @if($pres->imagen)
                                     <img src="{{ asset('storage/' . $pres->imagen) }}"
@@ -114,18 +113,17 @@
                                 @endif
 
                                 <div class="prod-overlay">
-                                    @php
-                                        $stockMostrado = $producto->es_de_almacen 
-                                            ? ($producto->almacen->stock ?? 0) 
-                                            : $item->stock_diario;
-                                    @endphp
-                                    <div style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:#fff; font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; z-index:10;">
-                                        {{ $stockMostrado }} disp.
+                                    <div style="position:absolute; top:8px; right:8px; background:{{ $agotado ? 'rgba(239,68,68,0.9)' : 'rgba(0,0,0,0.7)' }}; color:#fff; font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; z-index:10;">
+                                        {{ $agotado ? 'Agotado' : $stockMostrado . ' disp.' }}
                                     </div>
                                     @if($item->precio_oferta)
                                         <span class="prod-badge">Oferta</span>
                                     @endif
-                                    <div class="prod-add-btn">+</div>
+                                    @if(!$agotado)
+                                        <div class="prod-add-btn">+</div>
+                                    @else
+                                        <div class="prod-add-btn" style="background:#6b7280; cursor:not-allowed;">✕</div>
+                                    @endif
                                     <div class="prod-name">{{ $producto->nombre }}</div>
                                     <div class="prod-tipo">{{ $pres->tipoPresentacion->nombre ?? 'Normal' }}</div>
                                     <div class="prod-price">Bs. {{ number_format($precio, 2) }}</div>
@@ -255,21 +253,13 @@
 
                 <!-- Cliente -->
                 <div>
-                    <h4 class="text-sm font-bold text-gray-700 mb-3 border-b pb-1">Datos del Cliente (Factura)</h4>
-                    <div class="flex gap-3 mb-3">
-                        <div class="flex-1">
-                            <label class="block text-xs text-gray-500 mb-1">CI / NIT</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="chk-ci" class="w-full rounded border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500" placeholder="Ej. 1234567">
-                                <button type="button" onclick="buscarCliente()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 rounded font-medium text-sm transition">Buscar</button>
-                            </div>
-                        </div>
-                        <div class="flex-1">
-                            <label class="block text-xs text-gray-500 mb-1">Razón Social / Nombre</label>
-                            <input type="text" id="chk-nombre" class="w-full rounded border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500" placeholder="Ej. Juan Perez">
-                        </div>
+                    <h4 class="text-sm font-bold text-gray-700 mb-3 border-b pb-1">Datos del Cliente (Opcional)</h4>
+                    <div class="mb-3">
+                        <label class="block text-xs text-gray-500 mb-1">Nombre (Opcional)</label>
+                        <input type="text" id="chk-nombre" class="w-full rounded border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500" placeholder="S/N">
+                        <!-- Campo oculto para CI/NIT ya que fue removido de la vista -->
+                        <input type="hidden" id="chk-ci" value="0">
                     </div>
-                    <button type="button" onclick="setConsumidorFinal()" class="text-xs text-blue-600 hover:underline">S/N - Consumidor Final</button>
                 </div>
 
                 <!-- Método de Pago -->
@@ -395,7 +385,7 @@
                     <table class="min-w-full text-left text-sm whitespace-nowrap">
                         <thead class="uppercase tracking-wider border-b-2 border-gray-200 text-gray-500 font-bold bg-gray-50">
                             <tr>
-                                <th scope="col" class="px-4 py-3"># Orden</th>
+                                <th scope="col" class="px-4 py-3">Nro Pedido</th>
                                 <th scope="col" class="px-4 py-3">Hora</th>
                                 <th scope="col" class="px-4 py-3">Tipo</th>
                                 <th scope="col" class="px-4 py-3 text-right">Monto</th>
@@ -407,7 +397,7 @@
                             @foreach($ordenesHoy as $ord)
                                 @php $totalDia += $ord->total_real; @endphp
                                 <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-bold text-gray-800"># {{ $ord->idorden }}</td>
+                                    <td class="px-4 py-3 font-bold text-gray-800"># {{ $ord->correlativo_turno ?? $ord->idorden }}</td>
                                     <td class="px-4 py-3 text-gray-600">{{ \Carbon\Carbon::parse($ord->fecha_hora_apertura)->format('H:i') }}</td>
                                     <td class="px-4 py-3">
                                         @if($ord->tipo_orden == 'DineIn')

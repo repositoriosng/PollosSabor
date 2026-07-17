@@ -1,30 +1,29 @@
 <x-app-layout>
     <x-slot name="header">
-        <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:40px; height:40px; background:#ea580c; border-radius:10px; display:flex; align-items:center; justify-content:center;">
-                <svg xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;color:#fff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-orange-600 rounded-lg flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
             </div>
             <div>
-                <h2 style="font-weight:800;font-size:22px;color:#1f2937;margin:0;line-height:1.2;">Gestión Menú del Día</h2>
-                <p style="font-size:13px;color:#6b7280;margin:0;">Configura y activa los platos disponibles para este turno</p>
+                <h2 class="font-extrabold text-2xl text-slate-800 leading-tight">Gestión Menú del Día</h2>
+                <p class="text-sm text-slate-500">Configura y activa los platos disponibles para este turno en 3 sencillos pasos</p>
             </div>
         </div>
     </x-slot>
 
-    {{-- ALERTAS --}}
     @if (session('success'))
-        <div id="alert-ok" style="margin-bottom:16px; padding:14px 18px; background:#ecfdf5; border-left:4px solid #059669; color:#065f46; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                <span style="font-weight:600;">{{ session('success') }}</span>
+        <div id="alert-ok" class="mb-4 p-4 bg-emerald-50 border-l-4 border-emerald-600 text-emerald-800 rounded-r-lg flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span class="font-semibold">{{ session('success') }}</span>
             </div>
-            <button onclick="document.getElementById('alert-ok').remove()" style="background:none;border:none;cursor:pointer;color:#059669;font-size:20px;font-weight:700;">×</button>
+            <button onclick="document.getElementById('alert-ok').remove()" class="text-emerald-600 hover:text-emerald-800 font-bold text-xl">&times;</button>
         </div>
     @endif
     @if (session('error'))
-        <div style="margin-bottom:16px; padding:14px 18px; background:#fef2f2; border-left:4px solid #dc2626; color:#991b1b; border-radius:10px; display:flex; align-items:center; gap:10px;">
-            <svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            <span style="font-weight:600;">{{ session('error') }}</span>
+        <div class="mb-4 p-4 bg-red-50 border-l-4 border-red-600 text-red-800 rounded-r-lg flex items-center gap-2 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span class="font-semibold">{{ session('error') }}</span>
         </div>
     @endif
 
@@ -34,7 +33,7 @@
             return $p->producto->categoria->descripcion ?? 'Sin categoría';
         });
 
-        // Colores por categoría
+        // Colores por categoría (usando Tailwind hex o clases, mantendremos el estilo anterior)
         $coloresCategoria = [
             'Pollos'         => ['bg' => '#fff7ed', 'border' => '#ea580c', 'header' => '#7c2d12', 'icon_bg' => '#fed7aa', 'icon_color' => '#ea580c'],
             'Bebidas'        => ['bg' => '#eff6ff', 'border' => '#2563eb', 'header' => '#1e3a8a', 'icon_bg' => '#bfdbfe', 'icon_color' => '#2563eb'],
@@ -65,354 +64,529 @@
         }
     @endphp
 
-    <div style="display:flex; flex-direction:column; gap:24px;">
-
-        {{-- ===== BANNER ESTADO MENÚ ACTIVO ===== --}}
-        <div style="background:{{ $menu ? '#111827' : '#fff7ed' }}; border-radius:16px; padding:20px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-            <div style="display:flex; align-items:center; gap:16px;">
-                <div style="width:48px;height:48px;border-radius:12px;background:{{ $menu ? '#ea580c' : '#ffedd5' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <svg xmlns="http://www.w3.org/2000/svg" style="width:26px;height:26px;color:{{ $menu ? '#fff' : '#ea580c' }};" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                </div>
-                <div>
-                    <p style="font-size:12px;font-weight:700;color:{{ $menu ? '#9ca3af' : '#c2410c' }};text-transform:uppercase;letter-spacing:1px;margin:0;">Menú Activo Hoy</p>
-                    <p style="font-size:20px;font-weight:900;color:{{ $menu ? '#ffffff' : '#1f2937' }};margin:4px 0 0 0;">
-                        {{ $menu ? $menu->nombre_menu : 'Sin menú configurado' }}
+    {{-- Banner de Estado del Menú (Siempre visible) --}}
+    <div class="mb-6 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-md transition-colors {{ $menu ? 'bg-slate-900' : 'bg-orange-50 border border-orange-200' }}">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 {{ $menu ? 'bg-orange-600' : 'bg-orange-200' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 {{ $menu ? 'text-white' : 'text-orange-700' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest mb-1 {{ $menu ? 'text-slate-400' : 'text-orange-700' }}">Menú Activo Hoy</p>
+                <p class="text-xl font-black m-0 {{ $menu ? 'text-white' : 'text-slate-800' }}">
+                    {{ $menu ? $menu->nombre_menu : 'Sin menú configurado' }}
+                </p>
+                @if($menu)
+                    <p class="text-sm text-slate-400 mt-1">
+                        {{ \Carbon\Carbon::parse($menu->fecha)->translatedFormat('l, d \d\e F \d\e Y') }}
+                        &nbsp;·&nbsp; {{ $menu->items->count() }} platos seleccionados
                     </p>
+                @endif
+            </div>
+        </div>
+        @if($menu)
+            <div class="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                EN CURSO
+            </div>
+        @else
+            <div class="bg-orange-200 text-orange-800 px-4 py-2 rounded-lg text-sm font-bold shrink-0">
+                INACTIVO
+            </div>
+        @endif
+    </div>
+
+    {{-- Contenedor Principal (Wizard) --}}
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        {{-- Barra de Navegación de Pestañas --}}
+        <div class="flex flex-col sm:flex-row overflow-x-auto border-b border-slate-200 bg-slate-50">
+            <button data-tab="tab-config" onclick="switchTab('tab-config')" class="tab-btn flex-1 text-center px-5 py-4 text-sm font-bold border-b-2 transition-all duration-150 whitespace-nowrap {{ !$menu ? 'border-orange-500 text-orange-600 bg-white' : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white' }}">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full {{ !$menu ? 'bg-orange-100 text-orange-600' : 'bg-slate-200 text-slate-500' }} mr-2 badge-num">1</span> 
+                Configurar Menú
+            </button>
+            <button data-tab="tab-pollos" onclick="switchTab('tab-pollos')" class="tab-btn flex-1 text-center px-5 py-4 text-sm font-bold border-b-2 transition-all duration-150 whitespace-nowrap border-transparent text-slate-500 hover:text-slate-800 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed" {{ !$menu ? 'disabled' : '' }}>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-500 mr-2 badge-num">2</span> 
+                Pollos & Distribución
+            </button>
+            <button data-tab="tab-stock" onclick="switchTab('tab-stock')" class="tab-btn flex-1 text-center px-5 py-4 text-sm font-bold border-b-2 transition-all duration-150 whitespace-nowrap border-transparent text-slate-500 hover:text-slate-800 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed" {{ !$menu ? 'disabled' : '' }}>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-500 mr-2 badge-num">3</span> 
+                Stock de Bebidas/Extras
+            </button>
+        </div>
+
+        {{-- CONTENIDO DE LAS PESTAÑAS --}}
+        <div class="p-0">
+            
+            {{-- ===== PESTAÑA 1: CONFIGURAR MENÚ ===== --}}
+            <div id="tab-config" class="tab-content {{ !$menu ? 'block' : 'hidden' }}">
+                @if(auth()->user()->rol === 'Admin')
+                <div class="bg-white">
+                    <div class="bg-slate-800 p-4 px-6 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span class="text-base font-bold">Paso 1: Crear / Actualizar Menú</span>
+                        </div>
+                        @if($ultimoMenu && (!$menu || $menu->idmenu !== $ultimoMenu->idmenu))
+                            <button type="button" onclick="cargarMenuAnterior()" id="btn-clonar" class="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                                Reutilizar menú anterior
+                            </button>
+                        @endif
+                    </div>
+
+                    <form action="{{ route('menu.store') }}" method="POST">
+                        @csrf
+                        <div class="p-6 border-b border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Nombre del menú *</label>
+                                <input type="text" name="nombre_menu" value="{{ old('nombre_menu', $menu ? $menu->nombre_menu : '') }}" required
+                                    placeholder="Ej: Menú Miércoles 25 de Junio"
+                                    class="w-full border-slate-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 shadow-sm text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Fecha *</label>
+                                <input type="date" name="fecha" value="{{ old('fecha', $menu ? $menu->fecha : now()->format('Y-m-d')) }}" required
+                                    class="w-full border-slate-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 shadow-sm text-sm">
+                            </div>
+                            <div class="flex items-center gap-2 pb-2">
+                                <input type="hidden" name="activo" value="0">
+                                <input type="checkbox" id="activo" name="activo" value="1" {{ old('activo', $menu ? $menu->activo : 1) ? 'checked' : '' }}
+                                    class="w-5 h-5 text-orange-600 rounded border-slate-300 focus:ring-orange-500 cursor-pointer">
+                                <label for="activo" class="text-sm font-bold text-slate-700 cursor-pointer">Activar este menú</label>
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <p class="text-sm text-slate-500 mb-6">Selecciona los platos que estarán disponibles hoy:</p>
+
+                            <div class="flex flex-wrap gap-6 items-start">
+                            @foreach($porCategoria as $categoria => $items)
+                                @php
+                                    $color = getColorCat($categoria, $coloresCategoria);
+                                    $iconPath = getIconCat($categoria, $iconosCategoria);
+                                    $subcategorias = $items->groupBy(function($p) { return $p->producto->subcategoria->nombre ?? 'General'; });
+                                @endphp
+                                
+                                <div class="bg-slate-50 border-2 rounded-xl w-full shrink-0 overflow-hidden shadow-sm" style="max-width: 420px; border-color: {{ $color['border'] }}">
+                                    <div class="p-3.5 flex items-center justify-between" style="background: {{ $color['header'] }}">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-white/20">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/></svg>
+                                            </div>
+                                            <div>
+                                                <div class="text-lg font-extrabold text-white leading-tight">{{ $categoria }}</div>
+                                                <div class="text-xs text-white/80 mt-0.5">{{ $items->count() }} presentaciones en total</div>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="toggleCategoria('cat-{{ Str::slug($categoria) }}')" class="bg-white/10 hover:bg-white/20 text-white border border-white/40 px-2.5 py-1 rounded-md text-xs font-bold transition-colors whitespace-nowrap">
+                                            ✓ Todo
+                                        </button>
+                                    </div>
+
+                                    <div class="p-3 flex flex-col gap-3.5" style="background: {{ $color['bg'] }}">
+                                        @foreach($subcategorias as $subNombre => $subItems)
+                                            @php
+                                                $productosCat = $subItems->groupBy(function($p) { return $p->producto->nombre; });
+                                            @endphp
+                                            <div class="pl-3 border-l-4" style="border-color: {{ $color['border'] }}">
+                                                <div class="text-sm font-extrabold mb-2" style="color: {{ $color['header'] }}">{{ $subNombre }}</div>
+                                                <div class="flex flex-wrap gap-2.5">
+                                                    @foreach($productosCat as $nombreProducto => $presentacionesProd)
+                                                        <div class="bg-white border-2 rounded-lg flex-1 overflow-hidden shadow-sm" style="min-width: 160px; border-color: {{ $color['border'] }}">
+                                                            <div class="px-3 py-1.5 text-sm font-extrabold" style="background: {{ $color['icon_bg'] }}; color: {{ $color['header'] }}">
+                                                                {{ $nombreProducto }}
+                                                            </div>
+                                                            <div class="flex flex-col">
+                                                                @foreach($presentacionesProd as $presentacion)
+                                                                    @php 
+                                                                        $isChecked = $menu ? $menu->items->contains('id_presentacion', $presentacion->id_presentacion) : false;
+                                                                    @endphp
+                                                                    <label class="menu-item-label cat-{{ Str::slug($categoria) }} flex items-center justify-between px-3 py-2 cursor-pointer transition-colors border-t border-slate-100 hover:bg-slate-50" style="background: {{ $isChecked ? 'rgba(0,0,0,0.03)' : 'transparent' }}">
+                                                                        <div class="flex items-center gap-2.5">
+                                                                            <input type="checkbox" name="presentaciones[]" value="{{ $presentacion->id_presentacion }}" class="menu-check cat-{{ Str::slug($categoria) }} w-4 h-4 rounded" style="accent-color: {{ $color['border'] }}" {{ $isChecked ? 'checked' : '' }}>
+                                                                            <span class="text-sm font-semibold text-slate-700">{{ $presentacion->tipoPresentacion->nombre ?? 'Normal' }}</span>
+                                                                        </div>
+                                                                        <span class="text-sm font-extrabold ml-2" style="color: {{ $color['header'] }}">Bs. {{ number_format($presentacion->precio_venta, 0) }}</span>
+                                                                    </label>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
+                            </div>
+                        </div>
+
+                        <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+                            <span id="contador-seleccionados" class="text-sm font-semibold text-slate-500">0 platos seleccionados</span>
+                            <button type="submit" class="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                                Guardar y Continuar al Paso 2
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                @else
+                    <div class="p-8 text-center">
+                        <p class="text-lg font-bold text-slate-800">No tienes permisos para crear o editar el menú.</p>
+                        <p class="text-slate-500 mt-2">Solo los administradores pueden realizar esta acción.</p>
+                    </div>
+                @endif
+            </div>
+
+            {{-- ===== PESTAÑA 2: POLLOS & DISTRIBUCIÓN ===== --}}
+            <div id="tab-pollos" class="tab-content {{ $menu ? 'block' : 'hidden' }}">
+                @php
+                    $tiposConPresas = collect();
+                    if($menu) {
+                        foreach($menu->items as $item) {
+                            $tp = $item->presentacion->tipoPresentacion ?? null;
+                            if($tp && $tp->presas_por_unidad > 0) {
+                                $tiposConPresas->put($item->id_presentacion, [
+                                    'nombre'    => $item->presentacion->producto->nombre ?? '',
+                                    'tipo'      => $tp->nombre,
+                                    'presas'    => $tp->presas_por_unidad,
+                                    'stock_act' => $item->stock_diario,
+                                ]);
+                            }
+                        }
+                    }
+                @endphp
+
+                <div class="bg-slate-900">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center text-xl shrink-0">🍗</div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-white">Paso 2: Pollos del Día</h3>
+                                <p class="text-sm text-slate-400 mt-0.5">Ingresa los pollos disponibles y el sistema calcula cuántos platos puedes ofrecer</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {{-- Entrada de pollos --}}
+                            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Pollos enteros disponibles hoy</label>
+                                <input type="number" id="inp-pollos" min="0" max="9999" value="{{ $menu?->nro_pollos ?? 0 }}"
+                                    class="w-full bg-slate-900 border-2 border-slate-700 rounded-lg px-4 py-3 text-3xl font-black text-orange-500 text-center focus:border-orange-500 focus:ring-0"
+                                    oninput="calcularPreview(this.value)">
+                                <p class="text-xs text-slate-500 mt-2 text-center">1 pollo = 8 presas</p>
+
+                                <div class="mt-4 bg-slate-950 rounded-lg p-4 flex justify-between items-center">
+                                    <span class="text-sm font-bold text-slate-400">Presas totales generadas:</span>
+                                    <span id="txt-presas-total" class="text-2xl font-black text-orange-500">{{ ($menu?->nro_pollos ?? 0) * 8 }}</span>
+                                </div>
+                            </div>
+
+                            {{-- Distribución por presentación --}}
+                            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 flex flex-col">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider m-0">Distribución de Platos</h4>
+                                    <span id="lbl-presas-restantes" class="text-xs font-bold text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-800">Libres: 0</span>
+                                </div>
+                                
+                                @if($menu && $tiposConPresas->count() > 0)
+                                    <div id="preview-presas" class="flex flex-col gap-2 flex-1 overflow-y-auto pr-2">
+                                        @foreach($tiposConPresas as $id_pres => $datos)
+                                        <div class="bg-slate-900 rounded-lg p-3 flex items-center justify-between border border-slate-700" data-pres="{{ $id_pres }}" data-presas="{{ $datos['presas'] }}">
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="font-bold text-white text-sm">{{ $datos['nombre'] }}</span>
+                                                    <span class="bg-slate-700 text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $datos['tipo'] }}</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 mt-1">{{ $datos['presas'] }} {{ $datos['presas'] == 1 ? 'presa' : 'presas' }} por plato</p>
+                                            </div>
+                                            <div class="shrink-0">
+                                                <input type="number" class="inp-stock-asignado w-20 bg-slate-950 border border-slate-600 rounded-lg p-1.5 text-lg font-black text-emerald-400 text-center focus:border-emerald-500 focus:ring-0" min="0" value="{{ $datos['stock_act'] ?? 0 }}" oninput="recalcularRestantes()">
+                                            </div>
+                                        </div>
+                                        @endforeach
+                                    </div>
+                                @elseif($menu)
+                                    <div class="flex-1 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-700 rounded-lg">
+                                        <p class="text-sm text-slate-400 mb-2">Ningún plato del menú tiene presas configuradas.</p>
+                                        <a href="{{ route('setup.index', ['tab'=>'tipospres']) }}" class="text-orange-500 font-bold hover:underline">Configurar presas en Setup →</a>
+                                    </div>
+                                @else
+                                    <div class="flex-1 flex items-center justify-center text-center p-6">
+                                        <p class="text-sm text-slate-500">Crea un menú del día primero en el Paso 1.</p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
                     @if($menu)
-                        <p style="font-size:13px;color:#9ca3af;margin:2px 0 0 0;">
-                            {{ \Carbon\Carbon::parse($menu->fecha)->translatedFormat('l, d \d\e F \d\e Y') }}
-                            &nbsp;·&nbsp; {{ $menu->items->count() }} platos disponibles
-                        </p>
+                    <div class="p-4 px-6 border-t border-slate-800 bg-slate-800/50 flex justify-end">
+                        <form action="{{ route('menu.stock') }}" method="POST" id="form-pollos-stock" onsubmit="return syncPollosAntesDeGuardar(event)">
+                            @csrf
+                            <input type="hidden" name="idmenu" value="{{ $menu->idmenu }}">
+                            <button type="submit" class="flex items-center gap-2 bg-orange-600 hover:bg-orange-500 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                Guardar y Continuar al Paso 3
+                            </button>
+                        </form>
+                    </div>
                     @endif
                 </div>
             </div>
-            @if($menu)
-                <div style="background:#ea580c;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    EN CURSO
-                </div>
-            @else
-                <div style="background:#ffedd5;color:#c2410c;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;">
-                    INACTIVO
-                </div>
-            @endif
-        </div>
 
-        {{-- ===== PANEL CREAR/EDITAR MENÚ (Solo Admin) ===== --}}
-        @if(auth()->user()->rol === 'Admin')
-        <div style="background:#ffffff; border-radius:16px; border:1px solid #f3f4f6; box-shadow:0 1px 3px rgba(0,0,0,0.06); overflow:hidden;">
-            {{-- Header --}}
-            <div style="background:#1f2937; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;color:#f97316;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    <span style="font-size:16px;font-weight:800;color:#ffffff;">Crear / Actualizar Menú del Día</span>
-                </div>
-                @if($ultimoMenu && (!$menu || $menu->idmenu !== $ultimoMenu->idmenu))
-                    <button type="button" onclick="cargarMenuAnterior()" id="btn-clonar" style="display:flex;align-items:center;gap:6px;background:#374151;color:#d1d5db;border:1px solid #4b5563;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border-color:#4b5563;">
-                        <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
-                        Reutilizar menú anterior
-                    </button>
-                @endif
-            </div>
-
-            <form action="{{ route('menu.store') }}" method="POST">
-                @csrf
-                {{-- Campos básicos --}}
-                <div style="padding:20px 24px; border-bottom:1px solid #f3f4f6; display:grid; grid-template-columns:1fr 1fr auto; gap:16px; align-items:end;">
-                    <div>
-                        <label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;">Nombre del menú *</label>
-                        <input type="text" name="nombre_menu" value="{{ old('nombre_menu') }}" required
-                            placeholder="Ej: Menú Miércoles 25 de Junio"
-                            style="width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:10px 14px;font-size:14px;box-sizing:border-box;outline:none;">
+            {{-- ===== PESTAÑA 3: STOCK DEL DÍA ===== --}}
+            <div id="tab-stock" class="tab-content {{ $menu ? 'block' : 'hidden' }}">
+                <div class="bg-white">
+                    <div class="p-6 pb-4 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-800">Paso 3: Stock de Bebidas y Extras</h3>
+                                <p class="text-sm text-slate-500 mt-0.5">Define cuántas porciones estarán disponibles hoy (excluye pollos)</p>
+                            </div>
+                        </div>
+                        @if($menu)
+                            <a href="{{ route('pos.index') }}" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                Ir al POS
+                            </a>
+                        @endif
                     </div>
-                    <div>
-                        <label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;">Fecha *</label>
-                        <input type="date" name="fecha" value="{{ old('fecha', now()->format('Y-m-d')) }}" required
-                            style="width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:10px 14px;font-size:14px;box-sizing:border-box;outline:none;">
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px;padding-bottom:2px;">
-                        <input type="hidden" name="activo" value="0">
-                        <input type="checkbox" id="activo" name="activo" value="1" {{ old('activo', 1) ? 'checked' : '' }}
-                            style="width:18px;height:18px;accent-color:#ea580c;cursor:pointer;">
-                        <label for="activo" style="font-size:13px;font-weight:700;color:#374151;cursor:pointer;white-space:nowrap;">Activar este menú</label>
-                    </div>
-                </div>
 
-                {{-- Selección por categorías --}}
-                <div style="padding:24px;">
-                    <p style="font-size:13px;color:#6b7280;margin:0 0 20px 0;">Selecciona los platos disponibles agrupados por categoría:</p>
-
-                    <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start;">
-                    @foreach($porCategoria as $categoria => $items)
+                    @if(!$menu || $menu->items->isEmpty())
+                        <div class="p-16 text-center">
+                            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+                            </div>
+                            <p class="text-lg font-bold text-slate-800">Completa el Paso 1 primero.</p>
+                            <p class="text-sm text-slate-500 mt-2">No hay un menú configurado para definir su stock.</p>
+                        </div>
+                    @else
                         @php
-                            $color = getColorCat($categoria, $coloresCategoria);
-                            $iconPath = getIconCat($categoria, $iconosCategoria);
-                            $productosCat = $items->groupBy(function($p) { return $p->producto->nombre; });
+                            // Filtramos los items que ya se gestionan en el panel de Pollos
+                            $itemsParaGrid = $menu->items->filter(function($item) {
+                                $tp = $item->presentacion->tipoPresentacion ?? null;
+                                return !($tp && $tp->presas_por_unidad > 0);
+                            });
+                            
+                            $stockPorCat = $itemsParaGrid->groupBy(function($item) {
+                                return $item->presentacion->producto->categoria->descripcion ?? 'Sin categoría';
+                            });
+                            $esBebida = fn($cat) => str_contains(strtolower($cat), 'bebida') || str_contains(strtolower($cat), 'refresco') || str_contains(strtolower($cat), 'jugo');
                         @endphp
-                        
-                        {{-- Caja Padre: Categoría --}}
-                        <div style="background:#f8f9fa; border:2px solid {{ $color['border'] }}; border-radius:16px; width:400px; overflow:hidden; flex-shrink:0; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
-                            {{-- Header Categoría --}}
-                            <div style="background:{{ $color['header'] }}; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
-                                <div style="display:flex; align-items:center; gap:10px;">
-                                    <div style="width:34px;height:34px;background:rgba(255,255,255,0.2);border-radius:9px;display:flex;align-items:center;justify-content:center;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;color:#ffffff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/></svg>
+
+                        @if($itemsParaGrid->isEmpty())
+                            <div class="p-12 text-center text-slate-500">
+                                <p>Todos los platos seleccionados son en base a pollo. ¡Ya terminaste!</p>
+                            </div>
+                        @else
+                            <form action="{{ route('menu.stock') }}" method="POST" id="form-stock">
+                                @csrf
+                                <input type="hidden" name="idmenu" value="{{ $menu->idmenu }}">
+
+                                {{-- Barra de acción global --}}
+                                <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-4">
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        <span class="text-sm font-bold text-slate-700">Aplicar a todos:</span>
                                     </div>
-                                    <div>
-                                        <div style="font-size:17px; font-weight:800; color:#ffffff; line-height:1;">{{ $categoria }}</div>
-                                        <div style="font-size:11px; color:rgba(255,255,255,0.75); margin-top:2px;">{{ $productosCat->count() }} productos · {{ $items->count() }} presentaciones</div>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" id="stock-global" min="0" value="100" class="w-20 border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-center focus:ring-orange-500 focus:border-orange-500">
+                                        <span class="text-sm text-slate-500">porciones</span>
+                                        <button type="button" onclick="aplicarGlobal()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">✓ Aplicar</button>
+                                    </div>
+                                    <div class="ml-auto">
+                                        <span id="total-porciones" class="text-sm font-bold text-slate-600 bg-slate-200 px-3 py-1 rounded-full">Total: calculando...</span>
                                     </div>
                                 </div>
-                                <button type="button" onclick="toggleCategoria('cat-{{ Str::slug($categoria) }}')" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">✓ Todo</button>
-                            </div>
 
-                            {{-- Grid de Cajas Internas (Productos) --}}
-                            <div style="padding:12px; display:flex; flex-wrap:wrap; gap:10px; background:{{ $color['bg'] }};">
-                                @foreach($productosCat as $nombreProducto => $presentacionesProd)
-                                    {{-- Caja Interna: Producto --}}
-                                    <div style="background:#ffffff; border:1.5px solid {{ $color['border'] }}; border-radius:10px; flex:1; min-width:150px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-                                        <div style="background:{{ $color['icon_bg'] }}; padding:7px 12px; font-size:13px; font-weight:800; color:{{ $color['header'] }};">
-                                            {{ $nombreProducto }}
-                                        </div>
-                                        <div style="display:flex; flex-direction:column;">
-                                            @foreach($presentacionesProd as $presentacion)
-                                                <label class="menu-item-label cat-{{ Str::slug($categoria) }}" style="display:flex; align-items:center; justify-content:space-between; padding:9px 12px; cursor:pointer; transition:all 0.15s; background:#ffffff; border-top:1px solid #f3f4f6;">
-                                                    <div style="display:flex; align-items:center; gap:8px;">
-                                                        <input type="checkbox" name="presentaciones[]" value="{{ $presentacion->id_presentacion }}" class="menu-check cat-{{ Str::slug($categoria) }}" style="width:16px;height:16px;accent-color:{{ $color['border'] }};cursor:pointer;">
-                                                        <span style="font-size:13px; font-weight:600; color:#374151;">{{ $presentacion->tipoPresentacion->nombre ?? 'Normal' }}</span>
+                                {{-- Grid de Categorías --}}
+                                <div class="p-6 flex flex-wrap gap-6 items-start">
+                                    @foreach($stockPorCat as $catNombre => $catItems)
+                                        @php
+                                            $color     = getColorCat($catNombre, $coloresCategoria);
+                                            $iconPath  = getIconCat($catNombre, $iconosCategoria);
+                                            $esBeb     = $esBebida($catNombre);
+                                            $subcategorias = $catItems->groupBy(fn($i) => $i->presentacion->producto->subcategoria->nombre ?? 'General');
+                                        @endphp
+
+                                        <div class="bg-slate-50 border-2 rounded-xl w-full shrink-0 overflow-hidden shadow-sm" style="max-width: 420px; border-color: {{ $color['border'] }}">
+                                            <div class="p-3.5 flex items-center justify-between" style="background: {{ $color['header'] }}">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-white/20">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/></svg>
                                                     </div>
-                                                    <span style="font-size:13px; font-weight:800; color:{{ $color['header'] }}; white-space:nowrap; margin-left:4px;">Bs. {{ number_format($presentacion->precio_venta, 0) }}</span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                    </div>
-                </div>
-
-                {{-- Botón guardar --}}
-                <div style="padding:16px 24px; border-top:1px solid #f3f4f6; background:#f9fafb; display:flex; justify-content:flex-end; align-items:center; gap:12px;">
-                    <span id="contador-seleccionados" style="font-size:13px;color:#6b7280;font-weight:600;">0 platos seleccionados</span>
-                    <button type="submit" style="display:inline-flex;align-items:center;gap:8px;background:#ea580c;color:#fff;padding:12px 24px;border-radius:10px;font-size:15px;font-weight:800;border:none;cursor:pointer;">
-                        <svg xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-                        Guardar Menú del Día
-                    </button>
-                </div>
-            </form>
-        </div>
-        @endif
-
-        {{-- ===== STOCK DEL DÍA ===== --}}
-        <div style="background:#ffffff; border-radius:16px; border:1px solid #f3f4f6; box-shadow:0 1px 3px rgba(0,0,0,0.06); overflow:hidden;">
-            {{-- Header --}}
-            <div style="background:#1f2937; padding:16px 24px; display:flex; align-items:center; justify-content:space-between;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;color:#f97316;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
-                    <span style="font-size:16px;font-weight:800;color:#ffffff;">Stock del Día</span>
-                    <span style="font-size:12px;color:#9ca3af;font-weight:500;">— Define cuántas porciones/unidades estarán disponibles hoy</span>
-                </div>
-                @if($menu)
-                    <a href="{{ route('pos.index') }}" style="display:inline-flex;align-items:center;gap:6px;background:#ea580c;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
-                        <svg xmlns="http://www.w3.org/2000/svg" style="width:15px;height:15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        Ir al POS a Tomar Pedidos
-                    </a>
-                @endif
-            </div>
-
-            @if(!$menu || $menu->items->isEmpty())
-                <div style="padding:60px 24px; text-align:center;">
-                    <div style="width:64px;height:64px;background:#f0fdf4;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                        <svg xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px;color:#16a34a;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
-                    </div>
-                    <p style="font-size:18px;font-weight:700;color:#1f2937;margin:0;">No hay un Menú del Día activo.</p>
-                    <p style="font-size:14px;color:#6b7280;margin:8px 0 0 0;">Crea y activa un menú en el panel superior para configurar el stock del día.</p>
-                </div>
-            @else
-                @php
-                    $stockPorCat = $menu->items->groupBy(function($item) {
-                        return $item->presentacion->producto->categoria->descripcion ?? 'Sin categoría';
-                    });
-                    $esBebida = fn($cat) => str_contains(strtolower($cat), 'bebida') || str_contains(strtolower($cat), 'refresco') || str_contains(strtolower($cat), 'jugo');
-                @endphp
-
-                <form action="{{ route('menu.stock') }}" method="POST" id="form-stock">
-                    @csrf
-                    <input type="hidden" name="idmenu" value="{{ $menu->idmenu }}">
-
-                    {{-- Barra de acción global --}}
-                    <div style="padding:16px 24px; background:#f9fafb; border-bottom:1px solid #e5e7eb; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;color:#6b7280;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                            <span style="font-size:13px;font-weight:700;color:#374151;">Aplicar a todos los platos:</span>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <input type="number" id="stock-global" min="0" value="100" style="width:80px;border:1.5px solid #d1d5db;border-radius:8px;padding:7px 10px;font-size:14px;font-weight:700;text-align:center;outline:none;">
-                            <span style="font-size:13px;color:#6b7280;">porciones</span>
-                            <button type="button" onclick="aplicarGlobal()" style="background:#1f2937;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">✓ Aplicar</button>
-                        </div>
-                        <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
-                            <span id="total-porciones" style="font-size:13px;color:#6b7280;font-weight:600;">Total: calculando...</span>
-                        </div>
-                    </div>
-
-                    {{-- Grid de Categorías --}}
-                    <div style="padding:20px 24px; display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start;">
-                        @foreach($stockPorCat as $catNombre => $catItems)
-                            @php
-                                $color     = getColorCat($catNombre, $coloresCategoria);
-                                $iconPath  = getIconCat($catNombre, $iconosCategoria);
-                                $esBeb     = $esBebida($catNombre);
-                                $prodsCat  = $catItems->groupBy(fn($i) => $i->presentacion->producto->nombre);
-                            @endphp
-
-                            {{-- Caja Categoría --}}
-                            <div style="background:#f8f9fa; border:2px solid {{ $color['border'] }}; border-radius:16px; width:420px; overflow:hidden; flex-shrink:0; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
-                                {{-- Header --}}
-                                <div style="background:{{ $color['header'] }}; padding:13px 18px; display:flex; align-items:center; gap:10px;">
-                                    <div style="width:32px;height:32px;background:rgba(255,255,255,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" style="width:17px;height:17px;color:#fff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/></svg>
-                                    </div>
-                                    <div>
-                                        <div style="font-size:16px;font-weight:800;color:#fff;">{{ $catNombre }}</div>
-                                        <div style="font-size:11px;color:rgba(255,255,255,0.75);">{{ $prodsCat->count() }} productos · {{ $catItems->count() }} presentaciones</div>
-                                    </div>
-                                    @if($esBeb)
-                                        <span style="margin-left:auto;background:rgba(255,255,255,0.2);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;">🧃 Bebidas</span>
-                                    @endif
-                                </div>
-
-                                {{-- Productos dentro --}}
-                                <div style="padding:12px; display:flex; flex-wrap:wrap; gap:10px; background:{{ $color['bg'] }};">
-                                    @foreach($prodsCat as $nomProd => $itemsProd)
-                                        <div style="background:#fff; border:1.5px solid {{ $color['border'] }}; border-radius:10px; flex:1; min-width:170px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-                                            <div style="background:{{ $color['icon_bg'] }}; padding:7px 12px; font-size:13px; font-weight:800; color:{{ $color['header'] }};">
-                                                {{ $nomProd }}
+                                                    <div>
+                                                        <div class="text-base font-extrabold text-white leading-tight">{{ $catNombre }}</div>
+                                                        <div class="text-[11px] text-white/80 mt-0.5">{{ $catItems->count() }} presentaciones</div>
+                                                    </div>
+                                                </div>
+                                                @if($esBeb)
+                                                    <span class="bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">🧃 Bebidas</span>
+                                                @endif
                                             </div>
-                                            <div style="display:flex;flex-direction:column;">
-                                                @foreach($itemsProd as $item)
+
+                                            <div class="p-3 flex flex-col gap-3.5" style="background: {{ $color['bg'] }}">
+                                                @foreach($subcategorias as $subNombre => $subItems)
                                                     @php
-                                                        $pres   = $item->presentacion;
-                                                        $stock  = $item->stock_diario ?? 100;
-                                                        $oferta = $item->precio_oferta;
-                                                        $presId = $pres->id_presentacion;
-                                                        $tipNom = $pres->tipoPresentacion->nombre ?? 'Normal';
-                                                        $precio = $pres->precio_venta;
-                                                        $stockRealAlmacen = $pres->producto->almacen->stock ?? 0;
+                                                        $prodsCat = $subItems->groupBy(fn($i) => $i->presentacion->producto->nombre);
+                                                        $defaultJarra = (stripos($subNombre, 'jugo') !== false || stripos($subNombre, 'zumo') !== false || stripos($subNombre, 'refresco') !== false);
                                                     @endphp
-                                                    <div style="padding:10px 12px; border-top:1px solid #f3f4f6; background:#fff;" class="stock-row">
-                                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                                                            <span style="font-size:13px;font-weight:700;color:#374151;">{{ $tipNom }}</span>
-                                                            <span style="font-size:12px;font-weight:800;color:{{ $color['header'] }};">Bs. {{ number_format($precio, 0) }}</span>
+                                                    <div class="pl-2.5 border-l-4" style="border-color: {{ $color['border'] }}">
+                                                        <div class="text-sm font-extrabold mb-2" style="color: {{ $color['header'] }}">{{ $subNombre }}</div>
+                                                        <div class="flex flex-wrap gap-2.5">
+                                                            @foreach($prodsCat as $nomProd => $itemsProd)
+                                                                <div class="bg-white border-2 rounded-lg flex-1 overflow-hidden shadow-sm" style="min-width: 200px; border-color: {{ $color['border'] }}">
+                                                                    <div class="px-3 py-1.5 text-sm font-extrabold" style="background: {{ $color['icon_bg'] }}; color: {{ $color['header'] }}">
+                                                                        {{ $nomProd }}
+                                                                    </div>
+                                                                    <div class="flex flex-col">
+                                                                        @foreach($itemsProd as $item)
+                                                                            @php
+                                                                                $pres   = $item->presentacion;
+                                                                                $stock  = $item->stock_diario ?? 100;
+                                                                                $oferta = $item->precio_oferta;
+                                                                                $presId = $pres->id_presentacion;
+                                                                                $tipNom = $pres->tipoPresentacion->nombre ?? 'Normal';
+                                                                                $precio = $pres->precio_venta;
+                                                                            @endphp
+                                                                            <div class="p-3 border-t border-slate-100 bg-white stock-row">
+                                                                                <div class="flex items-center justify-between gap-2 mb-2">
+                                                                                    <span class="text-sm font-bold text-slate-700">{{ $tipNom }}</span>
+                                                                                    <span class="text-xs font-extrabold" style="color: {{ $color['header'] }}">Bs. {{ number_format($precio, 0) }}</span>
+                                                                                </div>
+
+                                                                                @if($esBeb)
+                                                                                    <div class="beb-ctrl" data-pres="{{ $presId }}" data-stock="{{ $stock }}">
+                                                                                        <div class="flex gap-1.5 mb-2">
+                                                                                            <button type="button" onclick="setBebidaTipo(this, 'botella')" class="btn-tipo-botella flex-1 py-1 rounded text-xs font-bold transition-colors" style="background: {{ !$defaultJarra ? $color['border'] : '#f1f5f9' }}; color: {{ !$defaultJarra ? '#fff' : '#475569' }}">🍾 Botella</button>
+                                                                                            <button type="button" onclick="setBebidaTipo(this, 'jarra')" class="btn-tipo-jarra flex-1 py-1 rounded text-xs font-bold transition-colors" style="background: {{ $defaultJarra ? $color['border'] : '#f1f5f9' }}; color: {{ $defaultJarra ? '#fff' : '#475569' }}">🫙 Jarra</button>
+                                                                                        </div>
+
+                                                                                        <div class="beb-botella" style="display: {{ !$defaultJarra ? 'block' : 'none' }};">
+                                                                                            <div class="flex items-center gap-2">
+                                                                                                <div class="flex items-center border-2 rounded-lg overflow-hidden bg-slate-50 flex-1" style="border-color: {{ $color['border'] }}">
+                                                                                                    <button type="button" onclick="ajustarBebidaBotella(this,-1)" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors">−</button>
+                                                                                                    <input type="number" class="input-total-botella flex-1 h-8 border-none text-center text-sm font-black text-slate-800 bg-white focus:ring-0 p-0" oninput="syncRealStock(this)" min="0" value="{{ $stock }}">
+                                                                                                    <button type="button" onclick="ajustarBebidaBotella(this,+1)" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors">+</button>
+                                                                                                </div>
+                                                                                                <span class="text-xs text-slate-500 font-medium">botellas</span>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <div class="beb-jarra" style="display: {{ $defaultJarra ? 'block' : 'none' }};">
+                                                                                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                                                                                <div>
+                                                                                                    <div class="text-[10px] text-slate-500 font-bold mb-1">Jarras/Ollas</div>
+                                                                                                    <input type="number" class="input-jarras w-full border-slate-200 rounded md:text-xs py-1 px-2 text-center font-bold focus:ring-orange-500 focus:border-orange-500 shadow-sm" oninput="calcJarra(this)" min="0" value="0">
+                                                                                                </div>
+                                                                                                <div>
+                                                                                                    <div class="text-[10px] text-slate-500 font-bold mb-1">Vasos/Jarra</div>
+                                                                                                    <input type="number" class="input-vasos w-full border-slate-200 rounded md:text-xs py-1 px-2 text-center font-bold focus:ring-orange-500 focus:border-orange-500 shadow-sm" oninput="calcJarra(this)" min="1" value="8">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="bg-blue-50 border border-blue-100 rounded md:text-xs p-1.5 flex justify-between items-center">
+                                                                                                <span class="text-[10px] text-blue-700 font-bold">= Vasos disp:</span>
+                                                                                                <span class="lbl-total-jarra text-xs font-black text-blue-700">{{ $defaultJarra ? $stock : 0 }}</span>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <input type="hidden" class="input-real-stock stock-input" value="{{ $stock }}" name="stocks[{{ $presId }}]">
+                                                                                    </div>
+                                                                                @else
+                                                                                    <div class="flex items-center gap-2">
+                                                                                        <div class="flex items-center border-2 rounded-lg overflow-hidden bg-slate-50 flex-1" style="border-color: {{ $color['border'] }}">
+                                                                                            <button type="button" onclick="ajustarStock(this,-1)" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors">−</button>
+                                                                                            <input type="number" name="stocks[{{ $presId }}]" min="0" value="{{ $stock }}" class="stock-input flex-1 h-8 border-none text-center text-sm font-black text-slate-800 bg-white focus:ring-0 p-0" data-pres="{{ $presId }}" oninput="actualizarTotal()">
+                                                                                            <button type="button" onclick="ajustarStock(this,+1)" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors">+</button>
+                                                                                        </div>
+                                                                                        <span class="text-xs text-slate-500 font-medium">porciones</span>
+                                                                                    </div>
+                                                                                    <div class="mt-2 flex items-center gap-2">
+                                                                                        <span class="text-[10px] text-slate-500 font-bold">Oferta (Bs.):</span>
+                                                                                        <input type="number" name="precio_oferta[{{ $presId }}]" min="0" step="0.5" value="{{ $oferta ?? '' }}" placeholder="—" class="flex-1 border-slate-200 rounded px-2 py-1 text-xs focus:ring-orange-500 focus:border-orange-500 shadow-sm">
+                                                                                    </div>
+                                                                                @endif
+                                                                            </div>
+                                                                        @endforeach
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
                                                         </div>
-
-                                                        @if($esBeb)
-                                                            {{-- Bebida embotellada vs jarra --}}
-                                                            <div class="beb-ctrl" data-pres="{{ $presId }}" data-stock="{{ $stock }}">
-                                                                {{-- Toggle tipo --}}
-                                                                <div style="display:flex;gap:6px;margin-bottom:8px;">
-                                                                    <button type="button" onclick="setBebidaTipo(this, 'botella')" class="btn-tipo-botella" style="flex:1;border:none;padding:5px 4px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:{{ $color['border'] }};color:#fff;">🍾 Botella</button>
-                                                                    <button type="button" onclick="setBebidaTipo(this, 'jarra')" class="btn-tipo-jarra" style="flex:1;border:none;padding:5px 4px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:#f3f4f6;color:#374151;">🫙 Jarra</button>
-                                                                </div>
-
-                                                                {{-- Botella --}}
-                                                                <div class="beb-botella">
-                                                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-                                                                        <div>
-                                                                            <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Almacén</div>
-                                                                            <input type="number" class="input-almacen" oninput="calcBotella(this)" min="0" value="0" style="width:100%;border:1.5px solid #e5e7eb;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;outline:none;">
-                                                                        </div>
-                                                                        <div>
-                                                                            <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Refrigerador</div>
-                                                                            <input type="number" class="input-refri" oninput="calcBotella(this)" min="0" value="0" style="width:100%;border:1.5px solid #e5e7eb;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;outline:none;">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div style="background:#f0fdf4;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;">
-                                                                        <span style="font-size:11px;color:#16a34a;font-weight:700;">Stock en Almacén:</span>
-                                                                        <span class="lbl-total-botella" style="font-size:14px;font-weight:900;color:#16a34a;">{{ $stockRealAlmacen }}</span>
-                                                                    </div>
-                                                                    <div style="margin-top:6px;">
-                                                                        <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Poner en venta hoy (Máx: {{ $stockRealAlmacen }})</div>
-                                                                        <input type="number" class="input-total-botella stock-input" oninput="if(this.value > {{ $stockRealAlmacen }}){ alert('Solo tienes {{ $stockRealAlmacen }} en almacén'); this.value = {{ $stockRealAlmacen }}; } syncRealStock(this);" min="0" max="{{ $stockRealAlmacen }}" value="{{ $stock }}" data-pres="{{ $presId }}" style="width:100%;border:2px solid {{ $color['border'] }};border-radius:6px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center;box-sizing:border-box;outline:none;">
-                                                                    </div>
-                                                                </div>
-
-                                                                {{-- Jarra --}}
-                                                                <div class="beb-jarra" style="display:none;">
-                                                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-                                                                        <div>
-                                                                            <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Jarras a preparar</div>
-                                                                            <input type="number" class="input-jarras" oninput="calcJarra(this)" min="0" value="0" style="width:100%;border:1.5px solid #e5e7eb;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;outline:none;">
-                                                                        </div>
-                                                                        <div>
-                                                                            <div style="font-size:10px;color:#6b7280;font-weight:700;margin-bottom:3px;">Vasos por jarra</div>
-                                                                            <input type="number" class="input-vasos" oninput="calcJarra(this)" min="1" value="8" style="width:100%;border:1.5px solid #e5e7eb;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;outline:none;">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div style="background:#eff6ff;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;">
-                                                                        <span style="font-size:11px;color:#1d4ed8;font-weight:700;">= Vasos disponibles:</span>
-                                                                        <span class="lbl-total-jarra" style="font-size:14px;font-weight:900;color:#1d4ed8;">0</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                {{-- Input oculto real que se envía --}}
-                                                                <input type="hidden" class="input-real-stock" value="{{ $stock }}" name="stocks[{{ $presId }}]">
-                                                            </div>
-                                                        @else
-                                                            {{-- Plato sólido: solo un input de porciones --}}
-                                                            <div style="display:flex;align-items:center;gap:8px;">
-                                                                <div style="display:flex;align-items:center;border:2px solid {{ $color['border'] }};border-radius:8px;overflow:hidden;background:#f9fafb;flex:1;">
-                                                                    <button type="button" onclick="ajustarStock(this,-1)" style="width:34px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:18px;font-weight:700;color:#374151;">−</button>
-                                                                    <input type="number" name="stocks[{{ $presId }}]" min="0" value="{{ $stock }}" class="stock-input" data-pres="{{ $presId }}" oninput="actualizarTotal()" style="flex:1;height:34px;border:none;text-align:center;font-size:14px;font-weight:800;color:#1f2937;outline:none;padding:0;background:#fff;">
-                                                                    <button type="button" onclick="ajustarStock(this,+1)" style="width:34px;height:34px;background:#f3f4f6;border:none;cursor:pointer;font-size:18px;font-weight:700;color:#374151;">+</button>
-                                                                </div>
-                                                                <span style="font-size:11px;color:#6b7280;white-space:nowrap;">porciones</span>
-                                                            </div>
-                                                            {{-- Campo opcional precio oferta --}}
-                                                            <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
-                                                                <span style="font-size:10px;color:#6b7280;font-weight:700;white-space:nowrap;">Oferta (Bs.):</span>
-                                                                <input type="number" name="precio_oferta[{{ $presId }}]" min="0" step="0.5" value="{{ $oferta ?? '' }}" placeholder="—" style="flex:1;border:1px solid #e5e7eb;border-radius:6px;padding:4px 8px;font-size:12px;outline:none;">
-                                                            </div>
-                                                        @endif
                                                     </div>
                                                 @endforeach
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
 
-                    {{-- Footer guardar --}}
-                    <div style="padding:16px 24px; border-top:1px solid #f3f4f6; background:#f9fafb; display:flex; align-items:center; justify-content:space-between; gap:16px;">
-                        <div style="font-size:13px;color:#6b7280;font-weight:600;">
-                            <span id="resumen-stock">Total porciones configuradas: calculando...</span>
-                        </div>
-                        <button type="submit" style="display:inline-flex;align-items:center;gap:8px;background:#1f2937;color:#fff;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:800;border:none;cursor:pointer;">
-                            <svg xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-                            Guardar Stock del Día
-                        </button>
-                    </div>
-                </form>
-            @endif
+                                <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+                                    <span id="resumen-stock" class="text-sm font-semibold text-slate-500">Total porciones: calculando...</span>
+                                    <button type="submit" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        Finalizar y Guardar Stock
+                                    </button>
+                                </div>
+                            </form>
+                        @endif
+                    @endif
+                </div>
+            </div>
+
         </div>
+    </div>
 
-
-   
     @push('scripts')
     <script>
-        // ── Menú crear: checkbox visual ───────────────────────────────────────
-        document.addEventListener('DOMContentLoaded', () => {
-            actualizarContador();
+        // ── WIZARD TAB SYSTEM ────────────────────────────────────────────────────────
+        const TAB_KEY = 'menu_active_tab';
 
+        function switchTab(tabId) {
+            // Check if disabled
+            const btn = document.querySelector(`[data-tab="${tabId}"]`);
+            if(btn.disabled) return;
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-orange-500', 'text-orange-600', 'bg-white');
+                b.classList.add('border-transparent', 'text-slate-500');
+                b.querySelector('.badge-num').classList.remove('bg-orange-100', 'text-orange-600');
+                b.querySelector('.badge-num').classList.add('bg-slate-200', 'text-slate-500');
+            });
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            btn.classList.add('border-orange-500', 'text-orange-600', 'bg-white');
+            btn.classList.remove('border-transparent', 'text-slate-500');
+            btn.querySelector('.badge-num').classList.add('bg-orange-100', 'text-orange-600');
+            btn.querySelector('.badge-num').classList.remove('bg-slate-200', 'text-slate-500');
+            
+            localStorage.setItem(TAB_KEY, tabId);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuExists = {{ $menu ? 'true' : 'false' }};
+            let saved = localStorage.getItem(TAB_KEY) || 'tab-config';
+            
+            if(!menuExists) {
+                saved = 'tab-config';
+            }
+            switchTab(saved);
+            
+            actualizarContador();
+            actualizarTotal();
+            
+            const inp = document.getElementById('inp-pollos');
+            if (inp) calcularPreview(inp.value);
+
+            // Listeners check
             document.querySelectorAll('input[name="presentaciones[]"]').forEach(cb => {
                 cb.addEventListener('change', function() {
                     const lbl = this.closest('label');
                     if (this.checked) {
-                        lbl.style.background  = 'rgba(255,255,255,0.6)';
+                        lbl.style.background  = 'rgba(0,0,0,0.03)';
                     } else {
                         lbl.style.background  = 'transparent';
                     }
@@ -421,26 +595,22 @@
             });
         });
 
+        // ── Funciones Configuración ───────────────────────────────────────────────
         function contarSeleccionados() {
             const total = document.querySelectorAll('input[name="presentaciones[]"]:checked').length;
             const el = document.getElementById('contador-seleccionados');
             if (el) el.textContent = total + ' platos seleccionados';
         }
 
-        // ── Toggle categoría completa ─────────────────────────────────────────
         function toggleCategoria(claseCategoria) {
             const checks = document.querySelectorAll('input.menu-check.' + claseCategoria);
-            const btn    = document.getElementById('btn-' + claseCategoria);
             const todosChecked = Array.from(checks).every(c => c.checked);
-
             checks.forEach(cb => {
                 cb.checked = !todosChecked;
                 cb.dispatchEvent(new Event('change'));
             });
-            btn.textContent = todosChecked ? 'Seleccionar todas' : 'Deseleccionar todas';
         }
 
-        // ── Clonar menú anterior ──────────────────────────────────────────────
         function cargarMenuAnterior() {
             const idsAnteriores = @json($idsUltimoMenu ?? []);
             if (idsAnteriores.length === 0) { alert('No hay ítems en el menú anterior.'); return; }
@@ -460,23 +630,120 @@
             const btn = document.getElementById('btn-clonar');
             if (btn) {
                 const orig = btn.innerHTML;
-                btn.innerHTML = `✓ Se marcaron ${marcados} platos`;
-                btn.style.background = '#065f46';
-                btn.style.color = '#d1fae5';
-                setTimeout(() => { btn.innerHTML = orig; btn.style.background = '#374151'; btn.style.color = '#d1d5db'; }, 3000);
+                btn.innerHTML = `✓ ${marcados} seleccionados`;
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                btn.classList.remove('bg-slate-700', 'text-slate-200', 'border-slate-600');
+                setTimeout(() => { 
+                    btn.innerHTML = orig; 
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                    btn.classList.add('bg-slate-700', 'text-slate-200', 'border-slate-600');
+                }, 3000);
             }
         }
 
-        // ── Funciones de Stock de Bebidas y Platos ───────────────────────────
+        function actualizarContador() {
+            contarSeleccionados();
+        }
+
+        // ── Funciones Pollos ──────────────────────────────────────────────────────
+        const PRESAS_POR_POLLO = 8;
+        
+        function calcularPreview(nroPollos) {
+            const pollos = parseInt(nroPollos) || 0;
+            const presasTotales = pollos * PRESAS_POR_POLLO;
+            const txt = document.getElementById('txt-presas-total');
+            if (txt) txt.textContent = presasTotales;
+            recalcularRestantes();
+        }
+
+        function recalcularRestantes() {
+            const pollos = parseInt(document.getElementById('inp-pollos')?.value) || 0;
+            const presasTotales = pollos * PRESAS_POR_POLLO;
+            let presasUsadas = 0;
+
+            document.querySelectorAll('#preview-presas [data-presas]').forEach(row => {
+                const presasPerUnit = parseInt(row.dataset.presas) || 0;
+                const assigned = parseInt(row.querySelector('.inp-stock-asignado').value) || 0;
+                presasUsadas += (presasPerUnit * assigned);
+            });
+
+            const restantes = presasTotales - presasUsadas;
+            const lbl = document.getElementById('lbl-presas-restantes');
+            if (lbl) {
+                lbl.textContent = `Libres: ${restantes}`;
+                if (restantes < 0) {
+                    lbl.classList.remove('text-emerald-400', 'bg-emerald-950', 'border-emerald-800', 'text-slate-400', 'bg-slate-800', 'border-slate-700');
+                    lbl.classList.add('text-red-400', 'bg-red-950', 'border-red-800');
+                } else if (restantes === 0) {
+                    lbl.classList.remove('text-emerald-400', 'bg-emerald-950', 'border-emerald-800', 'text-red-400', 'bg-red-950', 'border-red-800');
+                    lbl.classList.add('text-slate-400', 'bg-slate-800', 'border-slate-700');
+                } else {
+                    lbl.classList.remove('text-slate-400', 'bg-slate-800', 'border-slate-700', 'text-red-400', 'bg-red-950', 'border-red-800');
+                    lbl.classList.add('text-emerald-400', 'bg-emerald-950', 'border-emerald-800');
+                }
+            }
+        }
+
+        function syncPollosAntesDeGuardar(e) {
+            e.preventDefault();
+            const form = e.target;
+            const pollos = parseInt(document.getElementById('inp-pollos')?.value) || 0;
+            const presasTotales = pollos * PRESAS_POR_POLLO;
+            let presasUsadas = 0;
+
+            document.querySelectorAll('#preview-presas [data-presas]').forEach(row => {
+                const presasPerUnit = parseInt(row.dataset.presas) || 0;
+                const assigned = parseInt(row.querySelector('.inp-stock-asignado')?.value) || 0;
+                presasUsadas += (presasPerUnit * assigned);
+            });
+
+            if (presasUsadas > presasTotales) {
+                alert(`Error: Asignaste ${presasUsadas} presas, pero solo tienes ${presasTotales} disponibles. Disminuye las cantidades.`);
+                return false;
+            }
+
+            form.querySelectorAll('.js-injected').forEach(el => el.remove());
+
+            const inputPollos = document.createElement('input');
+            inputPollos.type = 'hidden';
+            inputPollos.name = 'nro_pollos';
+            inputPollos.value = pollos;
+            inputPollos.className = 'js-injected';
+            form.appendChild(inputPollos);
+
+            document.querySelectorAll('#preview-presas [data-presas]').forEach(row => {
+                const idPres = row.dataset.pres;
+                const stock  = parseInt(row.querySelector('.inp-stock-asignado')?.value) || 0;
+                const inp = document.createElement('input');
+                inp.type  = 'hidden';
+                inp.name  = `stocks[${idPres}]`;
+                inp.value = stock;
+                inp.className = 'js-injected';
+                form.appendChild(inp);
+            });
+
+            form.removeAttribute('onsubmit');
+            
+            // Advance to Tab 3 visually if we assume success (it will reload but good UX)
+            localStorage.setItem(TAB_KEY, 'tab-stock');
+            
+            form.submit();
+        }
+
+        // ── Funciones Stock Bebidas & Extras ──────────────────────────────────────
         function ajustarStock(btn, delta) {
             const input = btn.parentElement.querySelector('input.stock-input');
             const max = parseInt(input.getAttribute('max')) || Infinity;
             const nuevo = Math.max(0, Math.min(max, (parseInt(input.value) || 0) + delta));
             input.value = nuevo;
-            if (nuevo === max && delta > 0 && max !== Infinity) {
-                alert('Stock máximo en almacén alcanzado.');
-            }
             actualizarTotal();
+        }
+
+        function ajustarBebidaBotella(btn, delta) {
+            const input = btn.parentElement.querySelector('input.input-total-botella');
+            const nuevo = Math.max(0, (parseInt(input.value) || 0) + delta);
+            input.value = nuevo;
+            syncRealStock(input);
         }
 
         function actualizarTotal() {
@@ -485,7 +752,9 @@
                 total += parseInt(i.value) || 0;
             });
             const el = document.getElementById('resumen-stock');
-            if (el) el.textContent = `Total porciones configuradas: ${total}`;
+            if (el) el.textContent = `Total porciones: ${total}`;
+            const e2 = document.getElementById('total-porciones');
+            if (e2) e2.textContent = `Total: ${total}`;
         }
 
         function aplicarGlobal() {
@@ -494,6 +763,12 @@
                 const max = parseInt(i.getAttribute('max')) || Infinity;
                 i.value = Math.min(max, parseInt(val) || 0);
             });
+            
+            // Update UI for bottles as well
+            document.querySelectorAll('.input-total-botella').forEach(i => {
+                i.value = parseInt(val) || 0;
+            });
+            
             actualizarTotal();
         }
 
@@ -504,29 +779,26 @@
             const btnBot = container.querySelector('.btn-tipo-botella');
             const btnJar = container.querySelector('.btn-tipo-jarra');
             
+            // Get color from adjacent buttons or predefined
+            const activeBg = btnBot.style.background.includes('f1f5f9') ? btnJar.style.background : btnBot.style.background;
+            
             if (tipo === 'botella') {
                 bot.style.display = 'block';
                 jar.style.display = 'none';
-                btnBot.style.background = '#e5e7eb'; // color border
+                btnBot.style.background = activeBg;
                 btnBot.style.color = '#fff';
-                btnJar.style.background = '#f3f4f6';
-                btnJar.style.color = '#374151';
+                btnJar.style.background = '#f1f5f9';
+                btnJar.style.color = '#475569';
+                syncRealStock(bot.querySelector('.input-total-botella'));
             } else {
                 bot.style.display = 'none';
                 jar.style.display = 'block';
-                btnJar.style.background = '#e5e7eb';
+                btnJar.style.background = activeBg;
                 btnJar.style.color = '#fff';
-                btnBot.style.background = '#f3f4f6';
-                btnBot.style.color = '#374151';
+                btnBot.style.background = '#f1f5f9';
+                btnBot.style.color = '#475569';
+                calcJarra(jar.querySelector('.input-vasos'));
             }
-        }
-
-        function calcBotella(input) {
-            const container = input.closest('.beb-botella');
-            const alm = parseInt(container.querySelector('.input-almacen').value) || 0;
-            const ref = parseInt(container.querySelector('.input-refri').value) || 0;
-            const tot = alm + ref;
-            container.querySelector('.lbl-total-botella').textContent = tot;
         }
 
         function calcJarra(input) {
@@ -536,9 +808,9 @@
             const tot = jarras * vasos;
             container.querySelector('.lbl-total-jarra').textContent = tot;
             
-            // Asignar al input oculto
             const ctrl = input.closest('.beb-ctrl');
             ctrl.querySelector('.input-real-stock').value = tot;
+            actualizarTotal();
         }
 
         function syncRealStock(input) {
@@ -548,12 +820,6 @@
             }
             actualizarTotal();
         }
-
-        // Ejecutar cálculo inicial
-        document.addEventListener('DOMContentLoaded', () => {
-            actualizarTotal();
-        });
-
     </script>
     @endpush
 </x-app-layout>

@@ -12,6 +12,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\InsumoController;
 use App\Http\Controllers\MesaController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ReporteController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -51,6 +52,7 @@ Route::middleware('auth')->group(function () {
     // Cocina / Comandas
     Route::get('/cocina', [ComandaController::class, 'index'])->name('cocina.index');
     Route::post('/cocina/item/{id}/estado', [ComandaController::class, 'updateItemStatus'])->name('cocina.item.update');
+    Route::post('/cocina/orden/{idorden}/entregado', [ComandaController::class, 'confirmarEntregado'])->name('cocina.orden.entregado');
     // ─── CAJA / CONTABILIDAD POS ───────────────────────────
     Route::get('/caja', [\App\Http\Controllers\CajaController::class, 'index'])->name('caja.index');
     Route::post('/caja/aperturar', [\App\Http\Controllers\CajaController::class, 'aperturar'])->name('caja.aperturar');
@@ -108,6 +110,13 @@ Route::middleware('auth')->group(function () {
         Route::put('/perfiles/{id}', [PerfilController::class, 'update'])->name('perfiles.update');
         Route::delete('/perfiles/{id}', [PerfilController::class, 'destroy'])->name('perfiles.destroy');
     });
+    Route::middleware('permiso:reportes')->group(function() {
+        Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+        Route::get('/reportes/export/ventas', [ReporteController::class, 'exportVentas'])->name('reportes.export.ventas');
+        Route::get('/reportes/export/productos', [ReporteController::class, 'exportProductos'])->name('reportes.export.productos');
+        Route::get('/reportes/export/operaciones', [ReporteController::class, 'exportOperaciones'])->name('reportes.export.operaciones');
+        Route::get('/reportes/export/contabilidad', [ReporteController::class, 'exportContabilidad'])->name('reportes.export.contabilidad');
+    });
 
     // ─── SETUP / CONFIGURACIÓN ─────────────────────────────
     Route::get('/setup', [SetupController::class, 'index'])->name('setup.index');
@@ -115,6 +124,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/setup/categorias', [SetupController::class, 'storeCategoria'])->name('setup.categorias.store');
     Route::put('/setup/categorias/{id}', [SetupController::class, 'updateCategoria'])->name('setup.categorias.update');
     Route::delete('/setup/categorias/{id}', [SetupController::class, 'destroyCategoria'])->name('setup.categorias.destroy');
+    // Subcategorías
+    Route::post('/setup/subcategorias', [SetupController::class, 'storeSubcategoria'])->name('setup.subcategorias.store');
+    Route::put('/setup/subcategorias/{id}', [SetupController::class, 'updateSubcategoria'])->name('setup.subcategorias.update');
+    Route::delete('/setup/subcategorias/{id}', [SetupController::class, 'destroySubcategoria'])->name('setup.subcategorias.destroy');
+    // AJAX Endpoints
+    Route::get('/setup/ajax/subcategorias', [SetupController::class, 'ajaxSubcategorias'])->name('setup.ajax.subcategorias');
+    Route::get('/setup/ajax/productos', [SetupController::class, 'ajaxProductos'])->name('setup.ajax.productos');
+    Route::get('/setup/ajax/tipospres', [SetupController::class, 'ajaxTiposPresentacion'])->name('setup.ajax.tipospres');
     // Almacenes
     Route::post('/setup/almacenes', [SetupController::class, 'storeAlmacen'])->name('setup.almacenes.store');
     Route::put('/setup/almacenes/{id}', [SetupController::class, 'updateAlmacen'])->name('setup.almacenes.update');

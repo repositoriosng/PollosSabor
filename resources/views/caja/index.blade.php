@@ -120,7 +120,7 @@
                             <div class="w-full lg:w-1/3 bg-gray-50 border border-gray-200 rounded-lg p-6">
                                 <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Realizar Corte de Caja</h3>
                                 
-                                <form action="{{ route('caja.cerrar') }}" method="POST">
+                                <form id="formCerrarCaja" action="{{ route('caja.cerrar') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="monto_cierre_sistema" value="{{ $arqueo }}">
                                     
@@ -135,7 +135,7 @@
                                         <p class="text-xs text-gray-500 mt-2">Ingresa el monto exacto de billetes y monedas que hay en la gaveta.</p>
                                     </div>
 
-                                    <button type="submit" onclick="return confirm('¿Estás seguro de cerrar la caja con este monto? Esta acción no se puede deshacer y bloqueará las ventas hasta abrir un nuevo turno.');" class="w-full text-white bg-red-600 hover:bg-red-700 font-semibold rounded-lg text-sm px-5 py-3 text-center transition flex items-center justify-center gap-2">
+                                    <button type="button" onclick="document.getElementById('modalCerrarCaja').classList.remove('hidden')" class="w-full text-white bg-red-600 hover:bg-red-700 font-semibold rounded-lg text-sm px-5 py-3 text-center transition flex items-center justify-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z" />
                                         </svg>
@@ -195,6 +195,33 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <!-- Modal Confirmación de Cierre -->
+    <div id="modalCerrarCaja" class="hidden fixed inset-0 z-[100] bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="p-6 sm:flex sm:items-start gap-4">
+                <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-12 sm:w-12">
+                    <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="mt-3 text-center sm:mt-0 sm:text-left">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Confirmar Cierre de Caja</h3>
+                    <p class="text-sm text-gray-600">
+                        ¿Estás seguro de cerrar la caja con este monto? Esta acción no se puede deshacer y bloqueará las ventas en el POS hasta que se abra un nuevo turno.
+                    </p>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-gray-100">
+                <button type="button" onclick="document.getElementById('modalCerrarCaja').classList.add('hidden')" class="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-200 transition-colors">
+                    Cancelar
+                </button>
+                <button type="button" onclick="document.getElementById('formCerrarCaja').submit();" class="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+                    Cerrar Caja
+                </button>
+            </div>
         </div>
     </div>
 </x-app-layout>

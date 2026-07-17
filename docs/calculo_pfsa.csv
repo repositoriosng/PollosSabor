@@ -1,0 +1,32 @@
+HU;Nombre de la Historia de Usuario;Entrada;Salida;Consultas;Archivos Internos;Archivos Externos
+HU-001;Gestionar Configuración del Sistema;1;0;0;1;0
+HU-002;Gestionar Usuarios;1;0;1;1;0
+HU-003;Gestionar Perfiles/Roles;1;0;1;1;0
+HU-004;Autenticación (Login/Logout);1;0;1;0;0
+HU-005;Gestionar Categorías;1;0;1;1;0
+HU-006;Gestionar Subcategorías;1;0;1;1;0
+HU-007;Gestionar Áreas de Cocina;1;0;1;1;0
+HU-008;Gestionar Tipos de Presentación;1;0;1;1;0
+HU-009;Gestionar Productos;1;0;1;1;0
+HU-010;Gestionar Mesas;1;0;1;1;0
+HU-011;Gestionar Clientes;1;0;1;1;0
+HU-012;Gestionar Menú del Día;1;0;1;1;0
+HU-013;Tomar Pedido (Punto de Venta);1;1;1;2;0
+HU-014;Visualizar Comandas en Cocina;0;0;1;0;0
+HU-015;Cambiar Estado de Comanda;1;0;0;0;0
+HU-016;Apertura y Cierre de Caja;1;1;0;1;0
+HU-017;Gestionar Turnos y Correlativos;1;0;1;1;0
+HU-018;Visualizar Dashboard Principal;0;1;1;0;0
+HU-019;Generar Reportes de Ventas;0;2;1;0;0
+;;;;;;
+TOTALES;;16;5;16;14;0
+;;;;;;
+;;;;;;
+TABLA PRINCIPAL (Cálculo PFSA);;;;;;
+Tipo;Cuenta;Bajo;Medio;Complejo;Total
+Entrada;16;3;4;6;64
+Salida;5;4;5;7;25
+Consultas;16;3;4;6;64
+Archivos Internos;14;7;10;15;140
+Archivos Externos;0;6;7;10;0
+;;;;PFSA Total;293

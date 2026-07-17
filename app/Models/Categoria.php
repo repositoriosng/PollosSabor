@@ -16,4 +16,9 @@ protected $table = 'categoria';
     public function productos() {
         return $this->hasMany(Producto::class, 'idcategoria', 'idcategoria');
     }
+
+    public function subcategorias()
+    {
+        return $this->hasMany(Subcategoria::class, 'idcategoria', 'idcategoria');
+    }
 }
