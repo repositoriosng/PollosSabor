@@ -1,106 +1,111 @@
-# Sistema de Restaurante
+# Pollos Sabor — Sistema POS
 
-Aplicacion web para administrar la operacion diaria de un restaurante: inventario, menu del dia, punto de venta, caja, comandas de cocina, mesas, usuarios y configuracion base.
+Sistema de punto de venta para restaurante de pollos, desarrollado con Laravel 12, PostgreSQL, Tailwind CSS y Laravel Breeze.
 
-El proyecto esta construido con Laravel 12, Blade, Tailwind CSS, Vite y Laravel Breeze para autenticacion.
-
-## Modulos principales
+## Módulos principales
 
 - Dashboard: vista inicial para usuarios autenticados.
-- Inventario: gestion de productos, presentaciones, precios, imagenes, areas de cocina y recetas.
-- Menu del dia: creacion del menu activo, seleccion de presentaciones, stock diario y precio de oferta.
-- POS: registro de ventas, clientes, metodo de pago, factura de prueba, detalle de orden y generacion de comandas.
-- Cocina: seguimiento de comandas e items por estado.
-- Caja: apertura de turno, registro de egresos, calculo de ventas y cierre de caja.
-- Mesas: CRUD de mesas y mapa para seleccion.
-- Almacen: stock de insumos y productos terminados por almacen.
-- Setup: catalogos base como categorias, almacenes, unidades, tipos de presentacion y areas de cocina.
-- Usuarios y perfiles: administracion de personal y permisos.
+- Inventario: gestión de productos, presentaciones, precios, imágenes, áreas de cocina y recetas.
+- Menú del día: creación del menú activo, selección de presentaciones, stock diario y precio de oferta.
+- POS: registro de ventas, clientes, método de pago, factura, detalle de orden y generación de comandas.
+- Cocina: seguimiento de comandas e ítems por estado.
+- Caja: apertura de turno, registro de egresos, cálculo de ventas y cierre de caja.
+- Mesas: CRUD de mesas y mapa para selección.
+- Almacén: stock de insumos y productos terminados por almacén.
+- Setup: catálogos base como categorías, almacenes, unidades, tipos de presentación y áreas de cocina.
+- Usuarios y perfiles: administración de personal y permisos.
 
-## Requisitos
+## Requisitos previos
 
-- PHP 8.2 o superior
+Asegúrate de tener instalado en tu laptop:
+
+- PHP 8.2+
 - Composer
-- Node.js y npm
-- MySQL o MariaDB
-- Servidor local compatible con Laravel, por ejemplo XAMPP
+- Node.js 18+ y npm
+- PostgreSQL 15+
+- pgAdmin 4 (recomendado para gestionar la base de datos)
+- Git
 
-## Instalacion local
+## Instalación local
 
-1. Instalar dependencias PHP:
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/repositoriosng/PollosSabor.git
+cd PollosSabor
+```
+
+### 2. Instalar dependencias PHP
 
 ```bash
 composer install
 ```
 
-2. Instalar dependencias frontend:
+### 3. Instalar dependencias JavaScript
 
 ```bash
 npm install
 ```
 
-3. Crear el archivo de entorno:
+### 4. Configurar el entorno
 
 ```bash
 cp .env.example .env
-```
-
-En Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-4. Generar la clave de aplicacion:
-
-```bash
 php artisan key:generate
 ```
 
-5. Configurar la base de datos en `.env`:
+Luego abre el archivo `.env` y edita la sección de base de datos con tus datos locales:
 
 ```env
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=restaurant
-DB_USERNAME=root
-DB_PASSWORD=
+DB_PORT=5432
+DB_DATABASE=pollos_sabor
+DB_USERNAME=postgres
+DB_PASSWORD=tu_password_de_postgres
 ```
 
-6. Ejecutar migraciones y seeders:
+### 5. Crear o restaurar la base de datos
+
+1. Abre pgAdmin.
+2. Crea una base de datos llamada `pollos_sabor`.
+3. Si te compartieron un archivo SQL, restaura la base de datos desde allí.
+
+### 6. Ejecutar migraciones y seeders
 
 ```bash
 php artisan migrate --seed
 ```
 
-7. Crear el enlace de storage para imagenes subidas:
+### 7. Crear el enlace de storage
 
 ```bash
 php artisan storage:link
 ```
 
-8. Compilar assets:
+### 8. Compilar assets
 
 ```bash
 npm run build
 ```
 
-## Ejecucion en desarrollo
+## Ejecución en desarrollo
 
-Levantar Laravel:
+Abre dos terminales en la carpeta del proyecto:
 
-```bash
-php artisan serve
-```
-
-En otra terminal, levantar Vite:
+Terminal 1 — Vite (frontend):
 
 ```bash
 npm run dev
 ```
 
-Tambien existe un comando combinado definido en Composer:
+Terminal 2 — Laravel:
+
+```bash
+php artisan serve
+```
+
+También existe un comando combinado definido en Composer:
 
 ```bash
 composer run dev
@@ -108,29 +113,29 @@ composer run dev
 
 ## Flujo operativo sugerido
 
-1. Iniciar sesion.
-2. Ir a Setup y registrar los catalogos base.
+1. Iniciar sesión.
+2. Ir a Setup y registrar los catálogos base.
 3. Crear productos, presentaciones y recetas desde Inventario.
 4. Abrir un turno en Caja.
-5. Crear o activar el Menu del Dia.
+5. Crear o activar el Menú del Día.
 6. Registrar ventas desde POS.
 7. Revisar y actualizar comandas desde Cocina.
 8. Cerrar la caja al finalizar el turno.
 
 ## Estructura del proyecto
 
-- `app/Http/Controllers`: controladores principales de cada modulo.
+- `app/Http/Controllers`: controladores principales de cada módulo.
 - `app/Models`: modelos Eloquent del dominio.
-- `database/migrations`: estructura de base de datos.
+- `database/migrations`: estructura de la base de datos.
 - `database/seeders`: datos iniciales.
 - `resources/views`: pantallas Blade.
-- `routes/web.php`: rutas web protegidas por autenticacion.
-- `public/css/pos.css` y `public/js/pos.js`: recursos especificos del POS.
-- `docs`: documentacion adicional del proyecto.
+- `routes/web.php`: rutas web protegidas por autenticación.
+- `public/css/pos.css` y `public/js/pos.js`: recursos específicos del POS.
+- `docs`: documentación adicional del proyecto.
 
-## Documentacion adicional
+## Documentación adicional
 
-- [Guia funcional](docs/guia-funcional.md)
+- [Guía funcional](docs/guia-funcional.md)
 - [Esquema de base de datos](docs/db-schema.md)
 - [Diagrama Mermaid](docs/db-schema.mmd)
 - [Diagrama HTML](docs/db-schema-diagram.html)
@@ -143,10 +148,94 @@ Ejecutar la suite de pruebas:
 php artisan test
 ```
 
-## Notas tecnicas
+## Notas técnicas
 
 - La mayoria de rutas operativas estan protegidas por `auth`.
 - Algunas secciones usan permisos por perfil, por ejemplo inventario, setup y usuarios.
 - El POS requiere un turno de caja abierto antes de procesar una orden.
 - Al procesar una venta se crean orden, pago, factura de prueba, detalles y comandas.
 - Las comandas se agrupan por area de cocina segun la presentacion del producto.
+=======
+**Terminal 2 — Laravel (backend):**
+```bash
+php artisan serve
+```
+
+### 7. Abrir en el navegador
+
+```
+http://127.0.0.1:8000
+```
+
+---
+
+##  Credenciales de acceso
+
+| Rol | Email | Contraseña |
+|-----|-------|------------|
+| Administrador | admin@pollos.com | `password` |
+| Cajero | cajero@pollos.com | `password` |
+| Mesero | mesero@pollos.com | `password` |
+| Cocinero | cocinero@pollos.com | `password` |
+
+---
+
+##  Estructura principal
+
+```
+app/
+  Http/Controllers/   → Controladores (POS, Menú, Caja, etc.)
+  Models/             → Modelos Eloquent
+resources/
+  views/              → Vistas Blade
+    pos/              → Punto de Venta
+    menu/             → Gestión Menú del Día
+    mesas/            → Mapa de Mesas
+    cocina/           → Comandas en Cocina
+    caja/             → Control de Caja
+routes/
+  web.php             → Rutas de la aplicación
+database/
+  pollos_sabor.sql    → Dump de la base de datos
+```
+
+---
+
+##  Módulos del sistema
+
+- **Dashboard** — Resumen del día
+- **POS** — Punto de venta con menú del día
+- **Menú del Día** — Configuración de platos y stock diario
+- **Cocina / Comandas** — Vista en tiempo real para cocina
+- **Mapa de Mesas** — Estado visual de las mesas
+- **Control de Caja** — Apertura, egresos y cierre de turno
+- **Inventario** — Productos, presentaciones y recetas
+- **Almacén** — Stock de insumos y productos
+- **Usuarios y Perfiles** — Gestión de personal y permisos
+
+---
+
+## Problemas comunes
+
+**Error: `composer: command not found`**
+→ Instala Composer desde https://getcomposer.org/
+
+**Error: `could not find driver pgsql`**
+→ Habilita la extensión `pdo_pgsql` en tu `php.ini`
+
+**Error: `npm: command not found`**
+→ Instala Node.js desde https://nodejs.org/
+
+**La página carga en blanco**
+→ Asegúrate de que `npm run dev` esté corriendo en otra terminal
+
+---
+
+##  Stack tecnológico
+
+- **Backend:** Laravel 12, PHP 8.2
+- **Frontend:** Blade, Tailwind CSS, JavaScript vanilla
+- **Base de datos:** PostgreSQL 15
+- **Autenticación:** Laravel Breeze
+- **ORM:** Eloquent + DB::table para queries complejas
+>>>>>>> 0d56d6e78f3b9c9705f897233224d93994381146
