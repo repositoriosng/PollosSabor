@@ -14,7 +14,14 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- Evita parpadeo de tabs --}}
+        <style>
+            [x-cloak] { display: none !important; }
+        </style>
+
         @stack('styles')
+
+         
     </head>
     <body class="font-sans antialiased bg-gray-100">
     <div class="flex h-screen overflow-hidden">
@@ -47,9 +54,9 @@
                 </div>
             </header>
 
-            <main class="p-6 max-w-screen-xl w-full mx-auto">
-                {{ $slot }}
-            </main>
+            <main class="p-6 w-full">
+    {{ $slot }}
+</main>
         </div>
     </div>
     @stack('scripts')

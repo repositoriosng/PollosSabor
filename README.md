@@ -150,26 +150,25 @@ php artisan test
 
 ## Notas técnicas
 
-- La mayoria de rutas operativas estan protegidas por `auth`.
+- La mayoría de rutas operativas están protegidas por `auth`.
 - Algunas secciones usan permisos por perfil, por ejemplo inventario, setup y usuarios.
 - El POS requiere un turno de caja abierto antes de procesar una orden.
 - Al procesar una venta se crean orden, pago, factura de prueba, detalles y comandas.
-- Las comandas se agrupan por area de cocina segun la presentacion del producto.
-=======
-**Terminal 2 — Laravel (backend):**
-```bash
-php artisan serve
-```
+- Las comandas se agrupan por área de cocina según la presentación del producto.
 
-### 7. Abrir en el navegador
+## Despliegue y conexión con Supabase
 
-```
-http://127.0.0.1:8000
-```
+- El proyecto está preparado para usar PostgreSQL con `DB_CONNECTION=pgsql`.
+- Para Supabase asegúrate de habilitar la extensión `pdo_pgsql` en PHP y usar `DB_SSLMODE=require`.
+- `DB_URL` es opcional y debe usar el formato:
+  `pgsql://DB_USERNAME:DB_PASSWORD@DB_HOST:DB_PORT/DB_DATABASE`
+- En Render, los comandos recomendados son:
+  - Build: `composer install --no-dev --optimize-autoloader && npm ci && npm run build`
+  - Start: `php artisan serve --host 0.0.0.0 --port $PORT`
+- Configura las variables de entorno en Render, incluyendo `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` y `DB_SSLMODE`.
+- Si migras una base de datos nueva, ejecuta `php artisan migrate --force` después del despliegue.
 
----
-
-##  Credenciales de acceso
+## Credenciales de acceso
 
 | Rol | Email | Contraseña |
 |-----|-------|------------|
@@ -189,7 +188,7 @@ app/
 resources/
   views/              → Vistas Blade
     pos/              → Punto de Venta
-    menu/             → Gestión Menú del Día
+    menu/             → Gestión de Menú del Día
     mesas/            → Mapa de Mesas
     cocina/           → Comandas en Cocina
     caja/             → Control de Caja
@@ -238,4 +237,4 @@ database/
 - **Base de datos:** PostgreSQL 15
 - **Autenticación:** Laravel Breeze
 - **ORM:** Eloquent + DB::table para queries complejas
->>>>>>> 0d56d6e78f3b9c9705f897233224d93994381146
+

@@ -126,7 +126,6 @@
     <div class="header center">
         <h1>POLLOS SABOR</h1>
         <p>Restaurant de Comida Rápida</p>
-        <p>NIT: 123456789</p>
         <p>Tel: (123) 456-7890</p>
     </div>
 
